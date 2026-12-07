@@ -294,10 +294,13 @@ html:not(.is-ready) .js-only { display: none !important; }
 .menu-toggle[aria-expanded="true"] .menu-toggle__bars { transform: rotate(45deg); }
 .menu-toggle[aria-expanded="true"] .menu-toggle__bars::before { transform: translateY(-6px) rotate(-90deg); }
 
-@media (max-width: 60em) {
+@media (max-width: 76em) {
   .tool--cmd span { display: none; }
+  .site-nav__list { flex-wrap: nowrap; gap: 0.15rem; }
+  .site-nav__list a { padding-inline: 0.6rem; font-size: 0.92rem; }
+  .brand__name { font-size: 1rem; }
 }
-@media (max-width: 52em) {
+@media (max-width: 60em) {
   .masthead__inner { grid-template-columns: 1fr auto; grid-template-areas: "brand tools" "nav nav"; row-gap: 0; }
   .site-nav { justify-self: stretch; }
   /* Without JS the links wrap under the brand; with JS they fold into a menu. */

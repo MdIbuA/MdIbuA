@@ -48,7 +48,7 @@ function initHeader() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
   });
-  window.matchMedia('(min-width: 52.01em)').addEventListener('change', () => setMenu(false));
+  window.matchMedia('(min-width: 60.01em)').addEventListener('change', () => setMenu(false));
 
   const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
   onScroll();
@@ -125,6 +125,7 @@ const COMMANDS = [
   ['Elsewhere', 'LeetCode', 'https://leetcode.com/u/Ibrahimalmuntasir'],
   ['Elsewhere', 'HackerRank', 'https://www.hackerrank.com/profile/ibrahimdev'],
   ['Elsewhere', 'Blog', 'https://ibrahimabdullah-dev.blogspot.com/'],
+  ['Actions', 'Open resume (PDF)', 'assets/Mohamed-Ibrahim-Abdullah-Resume.pdf'],
   ['Actions', 'Email Ibu', 'mailto:ibrahimanees.work@gmail.com'],
   ['Actions', 'Toggle light / dark theme', 'theme:toggle'],
 ];
@@ -161,7 +162,7 @@ function initCommandMenu() {
         group = g;
         html += `<li class="cmd__group" role="presentation">${esc(g)}</li>`;
       }
-      const hint = href.startsWith('http') ? 'opens new tab' : href.startsWith('mailto') ? 'email' : '';
+      const hint = href.startsWith('http') || href.endsWith('.pdf') ? 'opens new tab' : href.startsWith('mailto') ? 'email' : '';
       html += `<li class="cmd__item" role="option" id="cmd-opt-${i}" data-i="${i}" aria-selected="${i === active}"><span>${esc(label)}</span><small>${hint}</small></li>`;
     });
     list.innerHTML = html;
@@ -195,6 +196,8 @@ function initCommandMenu() {
       target?.focus({ preventScroll: true });
     } else if (href.startsWith('mailto')) {
       window.location.href = href;
+    } else if (href.endsWith('.pdf')) {
+      window.open(href, '_blank', 'noopener');
     } else {
       window.open(href, '_blank', 'noopener');
     }

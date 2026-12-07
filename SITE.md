@@ -42,6 +42,7 @@ Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSO
 - **Theme:** warm paper, ink and a vermilion accent, with a dark mode that follows the system setting until the visitor picks one (saved in `localStorage`). All colours are tokens at the top of `main.css`; the dark values appear twice (explicit choice and system preference), so change both.
 - **Highlights strip:** the four `.proof__item` links under the hero. Each must point at the section that backs the number.
 - **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Open-source contributions are `.oss__item` cards in `#oss`. The page shows only the projects on the CV; keep it that way rather than adding every repo.
+- **Resume:** `assets/Mohamed-Ibrahim-Abdullah-Resume.pdf`, linked from the header, hero, contact band and search menu. It is the AI Engineer resume with the phone number removed; replace the file (same name) to update it.
 - **Search menu:** the `COMMANDS` array in `main.js`.
 - **Social preview:** `assets/img/og-image.png` (1200×630) was rendered from the site's fonts and portrait; regenerate it if the headline changes.
 - **Skills:** `is-built` means the skill was used in a project on the page; `is-studied` means coursework or training.
