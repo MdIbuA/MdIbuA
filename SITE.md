@@ -1,4 +1,4 @@
-# Portfolio site — “The Engineering Playground”
+# Portfolio site — “Field notes” theme
 
 Source for **https://mdibua.github.io/MdIbuA/**. (`README.md` in this repo is the GitHub profile README, not site docs.)
 
@@ -9,10 +9,10 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no runtime dependen
 ```
 index.html              All content (semantic HTML; complete without JavaScript)
 404.html                GitHub Pages not-found page
-assets/css/main.css     Design tokens, layout, components, responsive and reduced-motion rules
-assets/js/main.js       Progressive enhancement: system map, project traces, filters,
-                        command menu (Ctrl/⌘+K or /), mobile nav, scroll reveals, copy email
-assets/fonts/           Self-hosted, subset woff2: Bricolage Grotesque, Geist, Geist Mono (SIL OFL)
+assets/css/main.css     Design tokens (light + dark), layout, components, responsive and reduced-motion rules
+assets/js/main.js       Progressive enhancement: light/dark switch, mobile nav, project filters,
+                        search menu (Ctrl/⌘+K or /), scroll reveals, copy email
+assets/fonts/           Self-hosted woff2: Fraunces (display), Geist, Geist Mono (SIL OFL)
 assets/img/             Portrait (webp + jpg fallback), favicon, touch icon, social preview
 robots.txt, sitemap.xml, site.webmanifest
 .github/workflows/static.yml   Deploys the repo to GitHub Pages on every push to main
@@ -39,9 +39,11 @@ Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSO
 
 ## Editing content
 
-- **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Open-source contributions are `.index__row` items in `#oss`. The page shows only the projects on the CV; keep it that way rather than adding every repo.
-- **System map:** node positions live in the inline `--x/--y` styles, and edges are `<line data-edge="a-b">` using the same 0–100 coordinates. Node descriptions and project traces are in `NODES` and `FLOWS` at the top of `assets/js/main.js`.
-- **Command menu:** the `COMMANDS` array in `main.js`.
+- **Theme:** warm paper, ink and a vermilion accent, with a dark mode that follows the system setting until the visitor picks one (saved in `localStorage`). All colours are tokens at the top of `main.css`; the dark values appear twice (explicit choice and system preference), so change both.
+- **Highlights strip:** the four `.proof__item` links under the hero. Each must point at the section that backs the number.
+- **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Open-source contributions are `.oss__item` cards in `#oss`. The page shows only the projects on the CV; keep it that way rather than adding every repo.
+- **Search menu:** the `COMMANDS` array in `main.js`.
+- **Social preview:** `assets/img/og-image.png` (1200×630) was rendered from the site's fonts and portrait; regenerate it if the headline changes.
 - **Skills:** `is-built` means the skill was used in a project on the page; `is-studied` means coursework or training.
 
 ## Content rules

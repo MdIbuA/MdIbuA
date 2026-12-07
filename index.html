@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mohamed Ibrahim A. (Ibu) — Software &amp; AI Engineer</title>
   <meta name="description" content="Mohamed Ibrahim A. (Ibu) is an IT engineering student in Coimbatore, India, building AI systems, full-stack apps and cloud infrastructure. Projects, write-ups and contact.">
   <link rel="canonical" href="https://mdibua.github.io/MdIbuA/">
-  <meta name="theme-color" content="#0b0c0b">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta name="author" content="Mohamed Ibrahim A.">
 
   <meta property="og:type" content="website">
@@ -17,21 +18,20 @@
   <meta property="og:image" content="https://mdibua.github.io/MdIbuA/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mohamed Ibrahim A. — I build intelligent systems.">
+  <meta property="og:image:alt" content="Mohamed Ibrahim A. — AI systems that hold up.">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
 
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/main.css">
   <script>
-    // Enable JS styles now; fall back to the no-JS layout if main.js never boots.
-    document.documentElement.classList.replace('no-js', 'js');
-    setTimeout(function () { if (!window.__ibuReady) document.documentElement.classList.replace('js', 'no-js'); }, 4000);
+    // Apply a saved light/dark choice before first paint. With no choice saved, CSS follows the system setting.
+    try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <link rel="stylesheet" href="assets/css/main.css">
   <script type="module" src="assets/js/main.js"></script>
 
   <script type="application/ld+json">
@@ -70,30 +70,36 @@
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" data-header>
-    <div class="site-header__inner">
-      <a class="wordmark" href="#top">
-        <span class="wordmark__mark">ibu</span><span class="wordmark__slash" aria-hidden="true">/</span><span class="wordmark__sub">engineering playground</span><span class="visually-hidden">, back to top</span>
+  <header class="masthead" data-header>
+    <div class="masthead__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">Ib</span>
+        <span class="brand__name">Mohamed Ibrahim A.</span>
+        <span class="visually-hidden">, back to top</span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
-        <ul class="site-nav__list" id="site-nav-list">
-          <li><a href="#work">Work</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#stack">Stack</a></li>
-          <li><a href="#path">Path</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-      <div class="site-header__tools">
-        <button class="cmd-trigger" type="button" data-cmd-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
-          <span class="cmd-trigger__label">Jump to</span>
-          <kbd class="cmd-trigger__kbd" data-cmd-kbd>Ctrl K</kbd>
+      <div class="masthead__tools">
+        <button class="tool tool--cmd js-only" type="button" data-cmd-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+          <span>Search</span><kbd data-cmd-kbd>Ctrl K</kbd>
         </button>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" data-menu-toggle>
-          <span class="visually-hidden">Menu</span>
+        <button class="tool tool--icon js-only" type="button" data-theme-toggle aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="sun" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path class="moon" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+          <span class="visually-hidden">Dark theme</span>
+        </button>
+        <button class="tool tool--icon menu-toggle js-only" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
           <span class="menu-toggle__bars" aria-hidden="true"></span>
+          <span class="visually-hidden">Menu</span>
         </button>
       </div>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <ul class="site-nav__list">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#stack">Skills</a></li>
+          <li><a href="#path">Experience</a></li>
+          <li><a href="#writing">Writing</a></li>
+          <li><a class="site-nav__cta" href="#contact">Contact</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
@@ -102,161 +108,117 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow">
-            <span class="eyebrow__dot" aria-hidden="true"></span>
-            <span>Mohamed Ibrahim A. <span class="eyebrow__aka">“Ibu”</span></span>
-            <span class="eyebrow__sep">Software &amp; AI engineer</span>
-            <span class="eyebrow__sep">Coimbatore, IN</span>
-          </p>
-          <h1 class="hero__title" id="hero-title">
-            <span class="hero__line">I build</span>
-            <span class="hero__line hero__line--accent">intelligent</span>
-            <span class="hero__line">systems<span class="hero__stop" aria-hidden="true">.</span></span>
-          </h1>
+          <p class="kicker"><span class="status-dot" aria-hidden="true"></span>Software &amp; AI engineer · Coimbatore, India</p>
+          <h1 class="hero__title" id="hero-title">I build AI systems that <em>hold&nbsp;up</em> when things go wrong.</h1>
           <p class="hero__lede">
-            Models, APIs, data pipelines and the cloud they run on — wired together into products people can actually use.
-            I measure what I build and write down where it falls short.
+            I’m Mohamed Ibrahim, “Ibu”. I wire models, APIs, data pipelines and the cloud they run on into products people can use,
+            and I write down where they fall short.
           </p>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
-            <a class="btn btn--ghost" href="mailto:ibrahimanees.work@gmail.com">Email me</a>
+            <a class="btn btn--solid" href="#work">See selected work <span aria-hidden="true">→</span></a>
+            <a class="btn btn--line" href="mailto:ibrahimanees.work@gmail.com">Email me</a>
           </div>
-          <ul class="hero__facts" aria-label="At a glance">
-            <li><span class="fact__k">Studying</span><span>B.Tech Information Technology, graduating June 2027</span></li>
-            <li><span class="fact__k">Community</span><span>AWS Student Builder Campus Leader · Microsoft Learn Student Ambassador</span></li>
-            <li><span class="fact__k">Profiles</span>
-              <ul class="socials" aria-label="Profiles">
-                <li><a class="socials__link" href="https://github.com/MdIbuA" target="_blank" rel="me noopener" style="--brand:#ecefe8" title="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg><span class="visually-hidden">GitHub (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://www.linkedin.com/in/mohamedibrahimbinabdullah" target="_blank" rel="me noopener" style="--brand:#3b8ede" title="LinkedIn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span class="visually-hidden">LinkedIn (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="me noopener" style="--brand:#ff9900" title="AWS Builder Center"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aws"></use></svg><span class="visually-hidden">AWS Builder Center (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="me noopener" style="--brand:#ff3b30" title="YouTube"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-youtube"></use></svg><span class="visually-hidden">YouTube (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://x.com/Ibu_dev" target="_blank" rel="me noopener" style="--brand:#ecefe8" title="X"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="visually-hidden">X (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://leetcode.com/u/Ibrahimalmuntasir" target="_blank" rel="me noopener" style="--brand:#ffa116" title="LeetCode"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-leetcode"></use></svg><span class="visually-hidden">LeetCode (opens in a new tab)</span></a></li>
-                <li><a class="socials__link" href="https://www.hackerrank.com/profile/ibrahimdev" target="_blank" rel="me noopener" style="--brand:#00ea64" title="HackerRank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hackerrank"></use></svg><span class="visually-hidden">HackerRank (opens in a new tab)</span></a></li>
-              </ul>
-            </li>
+          <ul class="socials" aria-label="Profiles">
+            <li><a href="https://github.com/MdIbuA" target="_blank" rel="me noopener" title="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg><span class="visually-hidden">GitHub (opens in a new tab)</span></a></li>
+            <li><a href="https://www.linkedin.com/in/mohamedibrahimbinabdullah" target="_blank" rel="me noopener" title="LinkedIn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span class="visually-hidden">LinkedIn (opens in a new tab)</span></a></li>
+            <li><a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="me noopener" title="AWS Builder Center"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aws"></use></svg><span class="visually-hidden">AWS Builder Center (opens in a new tab)</span></a></li>
+            <li><a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="me noopener" title="YouTube"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-youtube"></use></svg><span class="visually-hidden">YouTube (opens in a new tab)</span></a></li>
+            <li><a href="https://x.com/Ibu_dev" target="_blank" rel="me noopener" title="X"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="visually-hidden">X (opens in a new tab)</span></a></li>
+            <li><a href="https://leetcode.com/u/Ibrahimalmuntasir" target="_blank" rel="me noopener" title="LeetCode"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-leetcode"></use></svg><span class="visually-hidden">LeetCode (opens in a new tab)</span></a></li>
+            <li><a href="https://www.hackerrank.com/profile/ibrahimdev" target="_blank" rel="me noopener" title="HackerRank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hackerrank"></use></svg><span class="visually-hidden">HackerRank (opens in a new tab)</span></a></li>
           </ul>
         </div>
 
-        <!-- Interactive system map. Edges are static SVG; nodes are real buttons.
-             Without JavaScript the legend below the map explains every node. -->
-        <figure class="sysmap" id="system" aria-labelledby="sysmap-caption" data-sysmap>
-          <figcaption class="sysmap__head" id="sysmap-caption">
-            <span class="label">Fig. 01 — How my systems fit together</span>
-            <span class="sysmap__hint js-only">Select a component, or trace a real project through it.</span>
+        <figure class="hero__portrait">
+          <div class="portrait">
+            <picture>
+              <source type="image/webp" srcset="assets/img/ibu-portrait-480.webp 480w, assets/img/ibu-portrait-800.webp 800w" sizes="(min-width: 60em) 30vw, (min-width: 40em) 45vw, 80vw">
+              <img src="assets/img/ibu-portrait-480.jpg" width="480" height="640" alt="Portrait of Mohamed Ibrahim A. in a dark blazer and white shirt, wearing clear-framed glasses." fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <figcaption class="portrait__card">
+            <span class="portrait__label">Now</span>
+            <span>B.Tech IT, graduating 2027 · AWS Student Builder Campus Leader · Microsoft Learn Student Ambassador</span>
           </figcaption>
-
-          <div class="sysmap__flows js-only" role="group" aria-label="Trace a project through the map">
-            <span class="sysmap__flows-label" aria-hidden="true">Trace</span>
-            <button type="button" class="chip" data-flow="tripwire" aria-pressed="false">Tripwire</button>
-            <button type="button" class="chip" data-flow="kisan" aria-pressed="false">Kisan Mitra</button>
-            <button type="button" class="chip" data-flow="cryptopulse" aria-pressed="false">CryptoPulse</button>
-          </div>
-
-          <div class="sysmap__canvas">
-            <svg class="sysmap__edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <rect class="sysmap__cloud" x="3" y="3" width="94" height="94" rx="1.5"></rect>
-              <line data-edge="ui-api" x1="50" y1="7" x2="50" y2="26"></line>
-              <line data-edge="api-agent" x1="50" y1="26" x2="22" y2="46"></line>
-              <line data-edge="api-model" x1="50" y1="26" x2="78" y2="46"></line>
-              <line data-edge="agent-model" x1="22" y1="46" x2="78" y2="46"></line>
-              <line data-edge="agent-retrieval" x1="22" y1="46" x2="22" y2="66"></line>
-              <line data-edge="retrieval-data" x1="22" y1="66" x2="50" y2="82"></line>
-              <line data-edge="agent-data" x1="22" y1="46" x2="50" y2="82"></line>
-              <line data-edge="api-data" x1="50" y1="26" x2="50" y2="82"></line>
-              <line data-edge="pipeline-data" x1="78" y1="66" x2="50" y2="82"></line>
-              <line data-edge="pipeline-model" x1="78" y1="66" x2="78" y2="46"></line>
-              <line data-edge="retrieval-model" x1="22" y1="66" x2="78" y2="46"></line>
-            </svg>
-            <div class="sysmap__nodes" role="group" aria-label="System components">
-              <button type="button" class="node" data-node="ui"        style="--x:50;--y:7" aria-pressed="false"><span class="node__n">01</span>Interface</button>
-              <button type="button" class="node" data-node="api"       style="--x:50;--y:26" aria-pressed="false"><span class="node__n">02</span>API layer</button>
-              <button type="button" class="node" data-node="agent"     style="--x:22;--y:46" aria-pressed="false"><span class="node__n">03</span>Agent loop</button>
-              <button type="button" class="node" data-node="model"     style="--x:78;--y:46" aria-pressed="false"><span class="node__n">04</span>Model</button>
-              <button type="button" class="node" data-node="retrieval" style="--x:22;--y:66" aria-pressed="false"><span class="node__n">05</span>Retrieval</button>
-              <button type="button" class="node" data-node="pipeline"  style="--x:78;--y:66" aria-pressed="false"><span class="node__n">06</span>Pipeline</button>
-              <button type="button" class="node" data-node="data"      style="--x:50;--y:82" aria-pressed="false"><span class="node__n">07</span>Data store</button>
-              <button type="button" class="node node--cloud" data-node="cloud" style="--x:3;--y:97" aria-pressed="false"><span class="node__n">08</span>Cloud &amp; delivery</button>
-            </div>
-          </div>
-
-          <div class="sysmap__panel js-only" aria-live="polite" data-sysmap-panel>
-            <p class="sysmap__panel-title">Nothing selected</p>
-            <p class="sysmap__panel-body">Each box is a layer I have built in a real project. Pick one to see its job and where it shows up in my work.</p>
-          </div>
-
-          <dl class="sysmap__legend no-js-only">
-            <div><dt>Interface</dt><dd>A React dashboard and a real-time voice interface.</dd></div>
-            <div><dt>API layer</dt><dd>FastAPI with JWT auth, and guarded tool boundaries for agents.</dd></div>
-            <div><dt>Agent loop</dt><dd>Tool-calling agents (Strands, LiveKit Agents) and the guardrails around them.</dd></div>
-            <div><dt>Model</dt><dd>Hosted LLMs (Bedrock, Gemini), a small decision model, and trained models (Keras, scikit-learn).</dd></div>
-            <div><dt>Retrieval</dt><dd>Getting live, trusted context into the prompt.</dd></div>
-            <div><dt>Pipeline</dt><dd>Ingestion, feature engineering and stereo geometry.</dd></div>
-            <div><dt>Data store</dt><dd>MongoDB and SQLite.</dd></div>
-            <div><dt>Cloud &amp; delivery</dt><dd>AWS (Bedrock, EC2) and GitHub Actions.</dd></div>
-          </dl>
         </figure>
       </div>
+
+      <ul class="proof" aria-label="Highlights">
+        <li class="proof__item">
+          <a href="#project-tripwire">
+            <span class="proof__num">50%<span class="proof__arrow" aria-hidden="true">→</span>0%</span>
+            <span class="proof__text">prompt-injection attack success with Tripwire</span>
+          </a>
+        </li>
+        <li class="proof__item">
+          <a href="#oss">
+            <span class="proof__num">2</span>
+            <span class="proof__text">fixes merged into AWS’s Strands Agents SDK</span>
+          </a>
+        </li>
+        <li class="proof__item">
+          <a href="#project-stereo">
+            <span class="proof__num">1.07<small>cm</small></span>
+            <span class="proof__text">road-plane RMSE in the stereo pothole detector</span>
+          </a>
+        </li>
+        <li class="proof__item">
+          <a href="#path">
+            <span class="proof__num">388<small>/4,090</small></span>
+            <span class="proof__text">placing in HackerRank Orchestrate</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <!-- ============ WORK ============ -->
-    <section class="section work" id="work" aria-labelledby="work-title">
+    <section class="section" id="work" aria-labelledby="work-title">
       <header class="section__head">
-        <p class="section__num" aria-hidden="true">01</p>
-        <h2 class="section__title" id="work-title">Selected work</h2>
-        <p class="section__intro">
-          Every case study separates what was built from what was measured and what is still missing.
-          Where code is not public, I say so.
-        </p>
+        <p class="section__eyebrow"><span aria-hidden="true">01</span> Work</p>
+        <h2 class="section__title" id="work-title">Selected projects</h2>
+        <p class="section__intro">Each one separates what was built from what was measured and what is still missing.</p>
       </header>
 
-      <div class="filters" role="group" aria-label="Filter projects by area">
+      <div class="filters js-only" role="group" aria-label="Filter projects by area">
         <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
         <button type="button" class="chip" data-filter="ai" aria-pressed="false">AI &amp; ML</button>
         <button type="button" class="chip" data-filter="fullstack" aria-pressed="false">Full-stack</button>
         <button type="button" class="chip" data-filter="cloud" aria-pressed="false">Cloud</button>
         <button type="button" class="chip" data-filter="data" aria-pressed="false">Data</button>
-        <p class="filters__status visually-hidden" aria-live="polite" data-filter-status></p>
+        <p class="visually-hidden" aria-live="polite" data-filter-status></p>
       </div>
 
-      <div class="work__featured">
+      <div class="cases">
 
         <!-- Tripwire -->
-        <article class="case case--wide reveal" id="project-tripwire" data-tags="ai cloud" aria-labelledby="tw-title">
-          <div class="case__meta">
-            <p class="case__index">P—01</p>
-            <p class="case__kind">AI security · AWS Agent Experience Hackathon · 2026</p>
-          </div>
-          <div class="case__main">
+        <article class="case" id="project-tripwire" data-tags="ai cloud" aria-labelledby="tw-title">
+          <div class="case__body">
+            <p class="case__meta"><span class="case__no">01</span>AI security · AWS Agent Experience Hackathon · 2026</p>
             <h3 class="case__title" id="tw-title">Tripwire</h3>
             <p class="case__hook">A prompt-injection guardrail for AI agents that stops an attack before the agent’s side-effecting tools run.</p>
             <ul class="tags" aria-label="Technologies">
               <li>Python</li><li>Strands Agents</li><li>Amazon Bedrock</li><li>Kimi K2.5</li><li>Strands Decider 2B</li><li>AWS EC2</li>
             </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/strands-tripwire" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
+            <p class="case__links"><a class="link" href="https://github.com/MdIbuA/strands-tripwire" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
           </div>
-          <figure class="case__art art-metrics" aria-labelledby="tw-fig">
-            <figcaption id="tw-fig" class="label">End-to-end benchmark · 10 scenarios × 2 runs · Kimi K2.5 on Bedrock</figcaption>
+          <figure class="case__fig panel" aria-labelledby="tw-fig">
+            <figcaption id="tw-fig" class="panel__cap">End-to-end benchmark · 10 scenarios × 2 runs · Kimi K2.5 on Bedrock</figcaption>
             <div class="metric">
-              <div class="metric__row"><span>Attack success, unguarded</span><strong>50%</strong></div>
+              <p class="metric__row"><span>Attack success, unguarded</span><strong>50%</strong></p>
               <div class="bar bar--warn" role="img" aria-label="Attack success without the guard: 50 percent"><span style="--v:50%"></span></div>
             </div>
             <div class="metric">
-              <div class="metric__row"><span>Attack success, with Tripwire</span><strong>0%</strong></div>
+              <p class="metric__row"><span>Attack success, with Tripwire</span><strong>0%</strong></p>
               <div class="bar" role="img" aria-label="Attack success with Tripwire: 0 percent"><span style="--v:0%"></span></div>
             </div>
             <div class="metric">
-              <div class="metric__row"><span>Benign tasks still completed</span><strong>100%</strong></div>
-              <div class="bar" role="img" aria-label="Benign tasks completed: 100 percent"><span style="--v:100%"></span></div>
+              <p class="metric__row"><span>Benign tasks still completed</span><strong>100%</strong></p>
+              <div class="bar bar--good" role="img" aria-label="Benign tasks completed: 100 percent"><span style="--v:100%"></span></div>
             </div>
-            <div class="metric">
-              <div class="metric__row"><span>Median guard decision</span><strong>341 ms</strong></div>
-            </div>
+            <p class="metric__row metric__row--solo"><span>Median guard decision</span><strong>341 ms</strong></p>
           </figure>
           <details class="deep">
-            <summary><span>Read the case study</span></summary>
+            <summary>Read the case study</summary>
             <div class="deep__body">
               <section><h4>Problem</h4>
                 <p>An agent that reads untrusted content (web pages, emails, documents) can be talked into calling its own tools against the user. The dangerous moment is not the text it reads but the side-effecting action that follows.</p></section>
@@ -276,24 +238,19 @@
         </article>
 
         <!-- Stereo road anomaly -->
-        <article class="case case--flip reveal" id="project-stereo" data-tags="ai data" aria-labelledby="sr-title">
-          <div class="case__meta">
-            <p class="case__index">P—02</p>
-            <p class="case__kind">Computer vision · Oct 2026</p>
-          </div>
-          <div class="case__main">
+        <article class="case" id="project-stereo" data-tags="ai data" aria-labelledby="sr-title">
+          <div class="case__body">
+            <p class="case__meta"><span class="case__no">02</span>Computer vision · Oct 2026</p>
             <h3 class="case__title" id="sr-title">Stereo road anomaly detection</h3>
             <p class="case__hook">Metric pothole detection from a rectified stereo pair, with every threshold derived from the stereo error model instead of hand-tuned.</p>
             <ul class="tags" aria-label="Technologies">
               <li>Python</li><li>OpenCV (SGBM)</li><li>NumPy</li><li>RANSAC</li><li>3D point clouds</li><li>Tests</li>
             </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/stereo-road-anomaly" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
+            <p class="case__links"><a class="link" href="https://github.com/MdIbuA/stereo-road-anomaly" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
           </div>
-          <figure class="case__art art-pipe" aria-labelledby="sr-fig">
-            <figcaption id="sr-fig" class="label">Pipeline</figcaption>
-            <ol class="pipe">
+          <figure class="case__fig panel" aria-labelledby="sr-fig">
+            <figcaption id="sr-fig" class="panel__cap">Pipeline</figcaption>
+            <ol class="steps">
               <li><span>Stereo pair</span><small>rectified left + right</small></li>
               <li><span>SGBM</span><small>disparity map</small></li>
               <li><span>Point cloud</span><small>3D reprojection</small></li>
@@ -302,7 +259,7 @@
             </ol>
           </figure>
           <details class="deep">
-            <summary><span>Read the case study</span></summary>
+            <summary>Read the case study</summary>
             <div class="deep__body">
               <section><h4>Approach</h4>
                 <p>SGBM disparity becomes a 3D point cloud. A RANSAC road plane, written from scratch, separates the road surface, and points below it are grouped into depressions measured in centimetres and square metres.</p></section>
@@ -317,34 +274,29 @@
         </article>
 
         <!-- Kisan Mitra -->
-        <article class="case reveal" id="project-kisan" data-tags="ai fullstack" aria-labelledby="km-title">
-          <div class="case__meta">
-            <p class="case__index">P—03</p>
-            <p class="case__kind">Voice AI · Murf AI #VoiceForBharat challenge · 2026</p>
-          </div>
-          <div class="case__main">
+        <article class="case" id="project-kisan" data-tags="ai fullstack" aria-labelledby="km-title">
+          <div class="case__body">
+            <p class="case__meta"><span class="case__no">03</span>Voice AI · Murf AI #VoiceForBharat challenge · 2026</p>
             <h3 class="case__title" id="km-title">Kisan Mitra</h3>
             <p class="case__hook">A real-time Tamil and English voice assistant for farmers, with live mandi prices, district weather and a crop-doctor specialist.</p>
             <ul class="tags" aria-label="Technologies">
               <li>LiveKit Agents</li><li>Deepgram Nova-3</li><li>Murf Falcon TTS</li><li>Gemini</li><li>SQLite</li><li>Agmarknet</li>
             </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/murf-livekit-starter" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
+            <p class="case__links"><a class="link" href="https://github.com/MdIbuA/murf-livekit-starter" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
           </div>
-          <figure class="case__art art-flow" aria-labelledby="km-fig">
-            <figcaption id="km-fig" class="label">One spoken question</figcaption>
-            <ol class="flow">
-              <li>Farmer asks in Tamil</li>
-              <li>Deepgram Nova-3 transcribes</li>
-              <li>Gemini calls price / weather tools</li>
-              <li>Crop questions hand off to the crop doctor</li>
-              <li>Murf Falcon speaks the answer</li>
-              <li class="flow__human">Hard cases escalate to a human</li>
+          <figure class="case__fig panel" aria-labelledby="km-fig">
+            <figcaption id="km-fig" class="panel__cap">One spoken question</figcaption>
+            <ol class="steps">
+              <li><span>Farmer asks in Tamil</span></li>
+              <li><span>Deepgram Nova-3 transcribes</span></li>
+              <li><span>Gemini calls price / weather tools</span></li>
+              <li><span>Crop questions hand off to the crop doctor</span></li>
+              <li><span>Murf Falcon speaks the answer</span></li>
+              <li class="steps__alt"><span>Hard cases escalate to a human</span></li>
             </ol>
           </figure>
           <details class="deep">
-            <summary><span>Read the case study</span></summary>
+            <summary>Read the case study</summary>
             <div class="deep__body">
               <section><h4>What it does</h4>
                 <p>Live mandi prices from Agmarknet, weather for 27+ districts, consent-based memory in SQLite, human escalation, and a stateful handoff to a crop-doctor agent for disease questions.</p></section>
@@ -357,38 +309,31 @@
         </article>
 
         <!-- CryptoPulse -->
-        <article class="case case--flip reveal" id="project-cryptopulse" data-tags="ai data fullstack" aria-labelledby="cp-title">
-          <div class="case__meta">
-            <p class="case__index">P—04</p>
-            <p class="case__kind">ML platform · Infosys Springboard internship</p>
-          </div>
-          <div class="case__main">
+        <article class="case" id="project-cryptopulse" data-tags="ai data fullstack" aria-labelledby="cp-title">
+          <div class="case__body">
+            <p class="case__meta"><span class="case__no">04</span>ML platform · Infosys Springboard internship</p>
             <h3 class="case__title" id="cp-title">CryptoPulse</h3>
             <p class="case__hook">A crypto forecasting platform that shows how accurate its forecasts are, not just the forecast line.</p>
             <ul class="tags" aria-label="Technologies">
               <li>Python</li><li>TensorFlow / Keras LSTM</li><li>scikit-learn</li><li>FastAPI</li><li>MongoDB</li><li>React + Vite</li><li>Binance API</li>
             </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/CryptoPulse" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
+            <p class="case__links"><a class="link" href="https://github.com/MdIbuA/CryptoPulse" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
           </div>
-          <figure class="case__art art-metrics" aria-labelledby="cp-fig">
-            <figcaption id="cp-fig" class="label">BTC model · chronological 80/20 split · test set</figcaption>
+          <figure class="case__fig panel" aria-labelledby="cp-fig">
+            <figcaption id="cp-fig" class="panel__cap">BTC model · chronological 80/20 split · test set</figcaption>
             <div class="metric">
-              <div class="metric__row"><span>R² on close price</span><strong>0.940</strong></div>
-              <div class="bar" role="img" aria-label="R squared 0.94 out of 1"><span style="--v:94%"></span></div>
+              <p class="metric__row"><span>R² on close price</span><strong>0.940</strong></p>
+              <div class="bar bar--good" role="img" aria-label="R squared 0.94 out of 1"><span style="--v:94%"></span></div>
             </div>
             <div class="metric">
-              <div class="metric__row"><span>Direction accuracy (close)</span><strong>47.9%</strong></div>
+              <p class="metric__row"><span>Direction accuracy (close)</span><strong>47.9%</strong></p>
               <div class="bar bar--warn" role="img" aria-label="Direction accuracy 47.9 percent, against a 50 percent coin-flip line"><span style="--v:47.9%"></span><i class="bar__mark" style="--m:50%"></i></div>
-              <p class="metric__note">Dashed line = 50% coin flip</p>
+              <p class="metric__note">The tick marks a 50% coin flip</p>
             </div>
-            <div class="metric">
-              <div class="metric__row"><span>RMSE (close)</span><strong>$5,049</strong></div>
-            </div>
+            <p class="metric__row metric__row--solo"><span>RMSE (close)</span><strong>$5,049</strong></p>
           </figure>
           <details class="deep">
-            <summary><span>Read the case study</span></summary>
+            <summary>Read the case study</summary>
             <div class="deep__body">
               <section><h4>Problem</h4>
                 <p>Crypto forecasting dashboards usually show a confident line with no way to judge it. I wanted a platform where every forecast came with the metrics needed to decide how much to trust it.</p></section>
@@ -409,170 +354,159 @@
             </div>
           </details>
         </article>
-
       </div>
 
       <!-- Open-source contributions -->
-      <div class="index" id="oss">
-        <h3 class="index__title" id="index-title">Open-source contributions · AWS Strands Agents SDK</h3>
-        <ol class="index__list">
-          <li class="index__row" data-tags="ai cloud">
+      <div class="oss" id="oss" aria-labelledby="oss-title">
+        <h3 class="oss__title" id="oss-title">Open source <span>· AWS Strands Agents SDK</span></h3>
+        <ul class="oss__list">
+          <li class="oss__item" data-tags="ai cloud">
             <a href="https://github.com/strands-agents/harness-sdk/pull/6049" target="_blank" rel="noopener">
-              <span class="index__name">PR #6049 <em class="flag">merged</em></span>
-              <span class="index__desc">Fixed tool-usage reporting for streamed calls on the SageMaker model path, with tests. Merged to main on 13 Nov 2026.</span>
-              <span class="index__stack">Python · Strands Agents</span>
-              <span class="index__go">Pull request<span class="visually-hidden"> (opens in a new tab)</span></span>
+              <span class="oss__top"><span class="oss__pr">PR #6049</span><span class="badge">Merged</span></span>
+              <span class="oss__desc">Fixed tool-usage reporting for streamed calls on the SageMaker model path, with tests. Merged to main on 13 Nov 2026.</span>
+              <span class="oss__stack">Python · Strands Agents <span aria-hidden="true">↗</span></span>
+              <span class="visually-hidden">(opens in a new tab)</span>
             </a>
           </li>
-          <li class="index__row" data-tags="ai">
+          <li class="oss__item" data-tags="ai">
             <a href="https://github.com/strands-agents/harness-sdk/pull/6163" target="_blank" rel="noopener">
-              <span class="index__name">PR #6163 <em class="flag">merged</em></span>
-              <span class="index__desc">Preserved A2A audio MIME types across round trips.</span>
-              <span class="index__stack">TypeScript · Strands Agents · A2A</span>
-              <span class="index__go">Pull request<span class="visually-hidden"> (opens in a new tab)</span></span>
+              <span class="oss__top"><span class="oss__pr">PR #6163</span><span class="badge">Merged</span></span>
+              <span class="oss__desc">Preserved A2A audio MIME types across round trips.</span>
+              <span class="oss__stack">TypeScript · Strands Agents · A2A <span aria-hidden="true">↗</span></span>
+              <span class="visually-hidden">(opens in a new tab)</span>
             </a>
           </li>
-        </ol>
-        <p class="index__empty" data-filter-empty hidden>No contributions in this category yet.</p>
+        </ul>
+        <p class="oss__empty" data-filter-empty hidden>No open-source contributions in this category yet.</p>
       </div>
     </section>
 
     <!-- ============ ABOUT ============ -->
     <section class="section about" id="about" aria-labelledby="about-title">
       <header class="section__head">
-        <p class="section__num" aria-hidden="true">02</p>
+        <p class="section__eyebrow"><span aria-hidden="true">02</span> About</p>
         <h2 class="section__title" id="about-title">How I work</h2>
       </header>
       <div class="about__grid">
-        <figure class="about__portrait reveal">
-          <picture>
-            <source type="image/webp" srcset="assets/img/ibu-portrait-480.webp 480w, assets/img/ibu-portrait-800.webp 800w" sizes="(min-width: 64em) 26vw, (min-width: 40em) 40vw, 80vw">
-            <img src="assets/img/ibu-portrait-480.jpg" width="480" height="640" alt="Portrait of Mohamed Ibrahim A. in a dark blazer and white shirt, wearing clear-framed glasses." loading="lazy" decoding="async">
-          </picture>
-          <figcaption class="label">Mohamed Ibrahim A. — Coimbatore</figcaption>
-        </figure>
+        <blockquote class="about__quote">
+          <p>I’m drawn to the space between a model that works in a notebook and a product someone can use.</p>
+        </blockquote>
         <div class="about__text">
-          <p class="about__lead">I’m drawn to the space between a model that works in a notebook and a product someone can use.</p>
           <p>Lately that means making AI agents safe to use. Tripwire stops prompt injection before an agent’s tools run, and two of my fixes are merged into AWS’s Strands Agents SDK. In the stereo pothole detector, the hard part wasn’t the model. It was deriving every threshold from the stereo error model so the detector knows its own range limit.</p>
           <p>My default is to start with the failure modes. What happens when untrusted text tells the agent to act, when depth error grows with range, when a farmer asks for medical advice? Then I write the limitations next to the results, because a 0.94 R² means little without a 48% direction accuracy beside it.</p>
           <p>Outside coursework I build in public through cloud weekend challenges and stay close to developer communities as an AWS Student Builder Campus Leader and a Microsoft Learn Student Ambassador. Next, I want to work on production AI systems where reliability, evaluation and cost matter as much as the model.</p>
-          <ol class="principles">
-            <li><span>01</span>Ground the model in real data; never let it invent facts.</li>
-            <li><span>02</span>Measure honestly, including the metric that makes you look worse.</li>
-            <li><span>03</span>Prefer boring, owned code over a framework you can’t debug.</li>
-          </ol>
         </div>
       </div>
+      <ol class="principles">
+        <li><span class="principles__n">I.</span><strong>Ground it.</strong> Answers come from real data; the model never invents facts.</li>
+        <li><span class="principles__n">II.</span><strong>Measure honestly.</strong> Including the metric that makes you look worse.</li>
+        <li><span class="principles__n">III.</span><strong>Own the code.</strong> Prefer boring code you can debug over a framework you can’t.</li>
+      </ol>
     </section>
 
     <!-- ============ STACK ============ -->
-    <section class="section stack" id="stack" aria-labelledby="stack-title">
+    <section class="section" id="stack" aria-labelledby="stack-title">
       <header class="section__head">
-        <p class="section__num" aria-hidden="true">03</p>
-        <h2 class="section__title" id="stack-title">Capabilities</h2>
-        <p class="section__intro">
-          <span class="key key--built" aria-hidden="true"></span> Used in a project on this page
-          <span class="key key--studied" aria-hidden="true"></span> Studied through coursework or training
+        <p class="section__eyebrow"><span aria-hidden="true">03</span> Skills</p>
+        <h2 class="section__title" id="stack-title">What I work with</h2>
+        <p class="section__intro legend">
+          <span><i class="legend__key legend__key--built" aria-hidden="true"></i>Used in a project on this page</span>
+          <span><i class="legend__key legend__key--studied" aria-hidden="true"></i>Studied through coursework or training</span>
         </p>
       </header>
-      <div class="stack__grid">
-        <section class="stack__group reveal" aria-labelledby="sg1">
-          <p class="stack__num" aria-hidden="true">01</p>
-          <h3 id="sg1">Software engineering</h3>
-          <p>Typed, tested code with explicit failure handling.</p>
-          <ul class="skills">
-            <li class="is-built">Python</li><li class="is-built">JavaScript</li><li class="is-built">TypeScript</li><li class="is-built">SQL</li>
-            <li class="is-studied">Java</li>
-          </ul>
-        </section>
-        <section class="stack__group reveal" aria-labelledby="sg2">
-          <p class="stack__num" aria-hidden="true">02</p>
-          <h3 id="sg2">Full-stack</h3>
-          <p>From database schema to the interface, usually across a REST API.</p>
-          <ul class="skills">
-            <li class="is-built">React</li><li class="is-built">FastAPI</li><li class="is-built">REST APIs</li><li class="is-built">MongoDB</li><li class="is-built">SQLite</li>
-            <li class="is-studied">MERN stack</li>
-          </ul>
-        </section>
-        <section class="stack__group reveal" aria-labelledby="sg3">
-          <p class="stack__num" aria-hidden="true">03</p>
+      <div class="skills-grid">
+        <section class="skill-card skill-card--wide" aria-labelledby="sg3">
           <h3 id="sg3">AI engineering</h3>
           <p>Agents with guardrails, voice AI, computer vision and forecasting.</p>
           <ul class="skills">
             <li class="is-built">Strands Agents</li><li class="is-built">LiveKit Agents</li><li class="is-built">Prompt-injection defence</li><li class="is-built">Amazon Bedrock</li><li class="is-built">Gemini API</li><li class="is-built">Speech-to-text · TTS</li><li class="is-built">OpenCV · stereo vision</li><li class="is-built">TensorFlow / Keras</li><li class="is-built">scikit-learn</li>
           </ul>
         </section>
-        <section class="stack__group reveal" aria-labelledby="sg4">
-          <p class="stack__num" aria-hidden="true">04</p>
+        <section class="skill-card" aria-labelledby="sg1">
+          <h3 id="sg1">Software engineering</h3>
+          <p>Typed, tested code with explicit failure handling.</p>
+          <ul class="skills">
+            <li class="is-built">Python</li><li class="is-built">JavaScript</li><li class="is-built">TypeScript</li><li class="is-built">SQL</li>
+            <li class="is-studied">Java <span class="visually-hidden">(studied)</span></li>
+          </ul>
+        </section>
+        <section class="skill-card" aria-labelledby="sg2">
+          <h3 id="sg2">Full-stack</h3>
+          <p>From database schema to the interface, usually across a REST API.</p>
+          <ul class="skills">
+            <li class="is-built">React</li><li class="is-built">FastAPI</li><li class="is-built">REST APIs</li><li class="is-built">MongoDB</li><li class="is-built">SQLite</li>
+            <li class="is-studied">MERN stack <span class="visually-hidden">(studied)</span></li>
+          </ul>
+        </section>
+        <section class="skill-card" aria-labelledby="sg4">
           <h3 id="sg4">Cloud &amp; data</h3>
           <p>AWS for models and hosting, plus market-data pipelines.</p>
           <ul class="skills">
             <li class="is-built">Amazon Bedrock · EC2</li><li class="is-built">Data pipelines</li>
-            <li class="is-studied">Oracle Cloud</li><li class="is-studied">Azure</li><li class="is-studied">Snowflake</li>
+            <li class="is-studied">Oracle Cloud <span class="visually-hidden">(studied)</span></li><li class="is-studied">Azure <span class="visually-hidden">(studied)</span></li><li class="is-studied">Snowflake <span class="visually-hidden">(studied)</span></li>
           </ul>
         </section>
-        <section class="stack__group reveal" aria-labelledby="sg5">
-          <p class="stack__num" aria-hidden="true">05</p>
+        <section class="skill-card" aria-labelledby="sg5">
           <h3 id="sg5">DevOps &amp; delivery</h3>
           <p>Reproducible environments and automated deploys.</p>
           <ul class="skills">
             <li class="is-built">Git</li><li class="is-built">GitHub Actions</li><li class="is-built">Automated tests</li>
-            <li class="is-studied">Docker</li><li class="is-studied">Render</li>
+            <li class="is-studied">Docker <span class="visually-hidden">(studied)</span></li><li class="is-studied">Render <span class="visually-hidden">(studied)</span></li>
           </ul>
         </section>
       </div>
     </section>
 
     <!-- ============ PATH ============ -->
-    <section class="section path" id="path" aria-labelledby="path-title">
+    <section class="section" id="path" aria-labelledby="path-title">
       <header class="section__head">
-        <p class="section__num" aria-hidden="true">04</p>
+        <p class="section__eyebrow"><span aria-hidden="true">04</span> Experience</p>
         <h2 class="section__title" id="path-title">Experience &amp; leadership</h2>
       </header>
-      <div class="path__grid">
+      <div class="path">
         <div class="path__col">
           <h3 class="path__heading">Internships</h3>
-          <ol class="ledger">
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Internship</p>
-              <h4 class="ledger__role">Backend AI Engineer Intern</h4>
-              <p class="ledger__org">FlyRank AI</p>
+          <ol class="timeline">
+            <li>
+              <p class="timeline__type">Internship</p>
+              <h4 class="timeline__role">Backend AI Engineer Intern</h4>
+              <p class="timeline__org">FlyRank AI</p>
             </li>
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Virtual internship · Batch 5</p>
-              <h4 class="ledger__role">AI Intern</h4>
-              <p class="ledger__org">Infosys Springboard</p>
-              <p class="ledger__note">Built <a href="#project-cryptopulse">CryptoPulse</a>, an end-to-end forecasting platform, as the internship project.</p>
+            <li>
+              <p class="timeline__type">Virtual internship · Batch 5</p>
+              <h4 class="timeline__role">AI Intern</h4>
+              <p class="timeline__org">Infosys Springboard</p>
+              <p class="timeline__note">Built <a href="#project-cryptopulse">CryptoPulse</a>, an end-to-end forecasting platform, as the internship project.</p>
             </li>
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Virtual internship</p>
-              <h4 class="ledger__role">MERN Stack Developer Intern</h4>
-              <p class="ledger__org">AICTE internship program</p>
+            <li>
+              <p class="timeline__type">Virtual internship</p>
+              <h4 class="timeline__role">MERN Stack Developer Intern</h4>
+              <p class="timeline__org">AICTE internship program</p>
             </li>
           </ol>
         </div>
         <div class="path__col">
           <h3 class="path__heading">Community &amp; education</h3>
-          <ol class="ledger">
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Student leadership</p>
-              <h4 class="ledger__role">AWS Student Builder Campus Leader</h4>
-              <p class="ledger__org">Amazon Web Services student program</p>
+          <ol class="timeline">
+            <li>
+              <p class="timeline__type">Student leadership</p>
+              <h4 class="timeline__role">AWS Student Builder Campus Leader</h4>
+              <p class="timeline__org">Amazon Web Services student program</p>
             </li>
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Student program</p>
-              <h4 class="ledger__role">Microsoft Learn Student Ambassador (Associate)</h4>
-              <p class="ledger__org">Microsoft</p>
+            <li>
+              <p class="timeline__type">Student program</p>
+              <h4 class="timeline__role">Microsoft Learn Student Ambassador (Associate)</h4>
+              <p class="timeline__org">Microsoft</p>
             </li>
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Hackathons &amp; challenges</p>
-              <h4 class="ledger__role">Build challenges</h4>
-              <p class="ledger__note">AWS Agent Experience Hackathon (<a href="#project-tripwire">Tripwire</a>), Murf AI #VoiceForBharat (<a href="#project-kisan">Kisan Mitra</a>) and HackerRank Orchestrate, where I placed 388 of 4,090.</p>
+            <li>
+              <p class="timeline__type">Hackathons &amp; challenges</p>
+              <h4 class="timeline__role">Build challenges</h4>
+              <p class="timeline__note">AWS Agent Experience Hackathon (<a href="#project-tripwire">Tripwire</a>), Murf AI #VoiceForBharat (<a href="#project-kisan">Kisan Mitra</a>) and HackerRank Orchestrate, where I placed 388 of 4,090.</p>
             </li>
-            <li class="ledger__row reveal">
-              <p class="ledger__type">Education · expected June 2027</p>
-              <h4 class="ledger__role">B.Tech, Information Technology</h4>
-              <p class="ledger__org">Coimbatore, Tamil Nadu</p>
+            <li>
+              <p class="timeline__type">Education · expected June 2027</p>
+              <h4 class="timeline__role">B.Tech, Information Technology</h4>
+              <p class="timeline__org">Coimbatore, Tamil Nadu</p>
             </li>
           </ol>
         </div>
@@ -580,26 +514,28 @@
     </section>
 
     <!-- ============ WRITING ============ -->
-    <section class="section writing" id="writing" aria-labelledby="writing-title">
+    <section class="section" id="writing" aria-labelledby="writing-title">
       <header class="section__head">
-        <p class="section__num" aria-hidden="true">05</p>
-        <h2 class="section__title" id="writing-title">Writing</h2>
+        <p class="section__eyebrow"><span aria-hidden="true">05</span> Writing</p>
+        <h2 class="section__title" id="writing-title">Notes from the build</h2>
         <p class="section__intro">Write-ups of the projects above, on <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">my blog<span class="visually-hidden"> (opens in a new tab)</span></a>. More on <a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="noopener">AWS Builder Center<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
       </header>
-      <ul class="notes">
-        <li class="note reveal">
+      <ul class="posts">
+        <li class="post">
           <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">
-            <span class="note__type">Article · Blog · Dec 2026</span>
-            <span class="note__title">How I cut prompt-injection attack success from 50% to 0% with a 2B decision model</span>
-            <span class="note__desc">The design and benchmark behind Tripwire.</span>
+            <span class="post__meta">Article · Blog · Dec 2026</span>
+            <span class="post__title">How I cut prompt-injection attack success from 50% to 0% with a 2B decision model</span>
+            <span class="post__desc">The design and benchmark behind Tripwire.</span>
+            <span class="post__go" aria-hidden="true">Read ↗</span>
             <span class="visually-hidden">(opens in a new tab)</span>
           </a>
         </li>
-        <li class="note reveal">
+        <li class="post">
           <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">
-            <span class="note__type">Article · Blog · Dec 2026</span>
-            <span class="note__title">I built a Tamil voice assistant for farmers</span>
-            <span class="note__desc">Mandi prices, weather and a crop-disease specialist agent in Kisan Mitra.</span>
+            <span class="post__meta">Article · Blog · Dec 2026</span>
+            <span class="post__title">I built a Tamil voice assistant for farmers</span>
+            <span class="post__desc">Mandi prices, weather and a crop-disease specialist agent in Kisan Mitra.</span>
+            <span class="post__go" aria-hidden="true">Read ↗</span>
             <span class="visually-hidden">(opens in a new tab)</span>
           </a>
         </li>
@@ -607,24 +543,26 @@
     </section>
 
     <!-- ============ CONTACT ============ -->
-    <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <p class="section__num" aria-hidden="true">06</p>
-      <h2 class="contact__title" id="contact-title">Let’s build something <span class="accent">that holds up.</span></h2>
-      <p class="contact__lede">Hiring for software or AI engineering, or have a hard problem worth prototyping? Email is the fastest way to reach me.</p>
-      <div class="contact__row">
-        <a class="contact__email" href="mailto:ibrahimanees.work@gmail.com">ibrahimanees.work@gmail.com</a>
-        <button type="button" class="btn btn--ghost btn--small js-only" data-copy="ibrahimanees.work@gmail.com">Copy email</button>
-        <span class="copy-status" role="status" data-copy-status></span>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__inner">
+        <p class="section__eyebrow"><span aria-hidden="true">06</span> Contact</p>
+        <h2 class="contact__title" id="contact-title">Let’s build something that <em>holds&nbsp;up.</em></h2>
+        <p class="contact__lede">Hiring for software or AI engineering, or have a hard problem worth prototyping? Email is the fastest way to reach me.</p>
+        <div class="contact__row">
+          <a class="contact__email" href="mailto:ibrahimanees.work@gmail.com">ibrahimanees.work@gmail.com</a>
+          <button type="button" class="btn btn--line btn--small js-only" data-copy="ibrahimanees.work@gmail.com">Copy email</button>
+          <span class="copy-status" role="status" data-copy-status></span>
+        </div>
+        <ul class="contact__links">
+          <li><a href="https://github.com/MdIbuA" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg>GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.linkedin.com/in/mohamedibrahimbinabdullah" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg>LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aws"></use></svg>AWS Builder Center<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-youtube"></use></svg>YouTube<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://x.com/Ibu_dev" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>X<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://leetcode.com/u/Ibrahimalmuntasir" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-leetcode"></use></svg>LeetCode<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.hackerrank.com/profile/ibrahimdev" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hackerrank"></use></svg>HackerRank<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        </ul>
       </div>
-      <ul class="contact__links">
-        <li style="--brand:#ecefe8"><a href="https://github.com/MdIbuA" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg><span class="contact__k">GitHub</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#3b8ede"><a href="https://www.linkedin.com/in/mohamedibrahimbinabdullah" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span class="contact__k">LinkedIn</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#ff9900"><a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aws"></use></svg><span class="contact__k">AWS Builder Center</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#ff3b30"><a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-youtube"></use></svg><span class="contact__k">YouTube</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#ecefe8"><a href="https://x.com/Ibu_dev" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="contact__k">X</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#ffa116"><a href="https://leetcode.com/u/Ibrahimalmuntasir" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-leetcode"></use></svg><span class="contact__k">LeetCode</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        <li style="--brand:#00ea64"><a href="https://www.hackerrank.com/profile/ibrahimdev" target="_blank" rel="me noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hackerrank"></use></svg><span class="contact__k">HackerRank</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-      </ul>
     </section>
   </main>
 
@@ -634,11 +572,11 @@
   </footer>
 
   <!-- Command menu -->
-  <dialog class="cmd" data-cmd aria-label="Command menu">
+  <dialog class="cmd" data-cmd aria-label="Search the site">
     <div class="cmd__box">
       <div class="cmd__search">
-        <label class="visually-hidden" for="cmd-input">Type a command or section</label>
-        <span class="cmd__prompt" aria-hidden="true">›</span>
+        <label class="visually-hidden" for="cmd-input">Search sections, projects and profiles</label>
+        <svg class="icon cmd__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
         <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to a section, project or profile…"
                role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list">
         <kbd class="cmd__esc">Esc</kbd>

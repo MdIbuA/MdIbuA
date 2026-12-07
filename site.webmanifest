@@ -3,10 +3,18 @@
   "short_name": "Ibu",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#0b0c0b",
-  "theme_color": "#0b0c0b",
+  "background_color": "#f4efe4",
+  "theme_color": "#f4efe4",
   "icons": [
-    { "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
   ]
 }
