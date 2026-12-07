@@ -11,61 +11,75 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const NODES = {
   ui: {
     title: 'Interface',
-    body: 'Where a person meets the system. I have shipped React dashboards, a Telegram bot whose chat is the whole product, and dependency-free static apps.',
-    where: [['CryptoPulse dashboard', '#project-cryptopulse'], ['Ops Agent on Telegram', '#project-opsagent']],
+    body: 'Where a person meets the system: a React forecasting dashboard, and a real-time voice interface in Tamil and English.',
+    where: [['CryptoPulse dashboard', '#project-cryptopulse'], ['Kisan Mitra voice', '#project-kisan']],
   },
   api: {
     title: 'API layer',
-    body: 'Validates input, enforces auth and turns requests into calls the rest of the system understands. Built with FastAPI, Express and AWS Lambda handlers.',
-    where: [['FastAPI + JWT in CryptoPulse', '#project-cryptopulse'], ['Lambda in DocuMind', '#project-documind']],
+    body: 'Validates input, enforces auth and decides which requests may reach the rest of the system. FastAPI with JWT, and guarded tool boundaries for agents.',
+    where: [['FastAPI + JWT in CryptoPulse', '#project-cryptopulse'], ['Tool checkpoints in Tripwire', '#project-tripwire']],
   },
   agent: {
     title: 'Agent loop',
-    body: 'Lets an LLM choose typed tools, runs them, and feeds the results back, with a hard cap on rounds. I wrote mine directly on the SDK so every step is inspectable.',
-    where: [['32-tool agent, Ops Agent', '#project-opsagent']],
+    body: 'Lets an LLM choose tools, runs them, and feeds the results back. The interesting part is what an agent is not allowed to do, and who decides.',
+    where: [['Guarded Strands agent', '#project-tripwire'], ['LiveKit voice agent + handoff', '#project-kisan'], ['Strands SDK fixes', '#oss']],
   },
   model: {
     title: 'Model',
-    body: 'Inference, from hosted LLMs (Bedrock Nova, Claude, Gemini) to models I trained myself (Keras LSTMs, Gradient Boosting, CNNs with transfer learning).',
-    where: [['LSTM + GBR', '#project-cryptopulse'], ['Nova Pro', '#project-documind'], ['Xception / MobileNet', '#project-bone']],
+    body: 'Inference, from hosted LLMs (Kimi K2.5 on Bedrock, Gemini) and a small 2B decision model to models I trained myself (Keras LSTMs, Gradient Boosting).',
+    where: [['Decider 2B', '#project-tripwire'], ['Gemini', '#project-kisan'], ['LSTM + GBR', '#project-cryptopulse']],
   },
   retrieval: {
     title: 'Retrieval',
-    body: 'Gets the right context into the prompt so answers come from sources, not model memory. Approaches range from protocol retrieval (RAG) to plain long-context stuffing.',
-    where: [['Protocol RAG', '#project-crisis'], ['Document context', '#project-documind']],
+    body: 'Gets trusted, current context into the prompt so answers come from sources, not model memory: live mandi prices and district weather through tools.',
+    where: [['Agmarknet + weather tools', '#project-kisan']],
   },
   pipeline: {
     title: 'Data pipeline',
-    body: 'Ingestion and feature engineering: paginated market-data pulls with a fallback source, rolling statistics and leakage-safe chronological splits.',
-    where: [['Binance → features', '#project-cryptopulse']],
+    body: 'Ingestion and feature engineering: paginated market-data pulls with a fallback source, and stereo disparity turned into a metric 3D point cloud.',
+    where: [['Binance → features', '#project-cryptopulse'], ['Stereo → point cloud', '#project-stereo']],
   },
   data: {
     title: 'Data store',
-    body: 'The source of truth. Money in integer paise, row locks for concurrent writes, idempotency keys. Postgres, MongoDB, Oracle, Firestore and S3.',
-    where: [['Postgres + Prisma', '#project-opsagent'], ['Oracle APEX apps', '#index']],
+    body: 'The source of truth: users and forecast history in MongoDB, and consent-based conversation memory in SQLite.',
+    where: [['MongoDB', '#project-cryptopulse'], ['SQLite memory', '#project-kisan']],
   },
   cloud: {
     title: 'Cloud & delivery',
-    body: 'The boundary everything runs inside: serverless on AWS (Lambda, S3, CloudFront, EventBridge, SES), containers on Cloud Run, and Docker plus GitHub Actions to ship.',
-    where: [['Serverless DocuMind', '#project-documind'], ['More cloud builds', '#index']],
+    body: 'The boundary everything runs inside: models on Amazon Bedrock, a live demo on EC2, and GitHub Actions to ship.',
+    where: [['Bedrock + EC2 demo', '#project-tripwire']],
   },
 };
 
 const EDGES = $$('[data-edge]').map((el) => ({ el, a: el.dataset.edge.split('-')[0], b: el.dataset.edge.split('-')[1] }));
 
 const FLOWS = {
-  documind: {
-    title: 'Trace — DocuMind AI',
+  tripwire: {
+    title: 'Trace — Tripwire',
     steps: [
-      ['ui', 'React app uploads a PDF.'],
-      ['api', 'Lambda receives it and stores it in S3.'],
-      ['data', 'pypdf extracts the text layer.'],
-      ['retrieval', 'Text is truncated to fit the task’s context budget.'],
-      ['model', 'Nova Pro returns strict JSON.'],
-      ['api', 'Lambda validates and returns the result.'],
-      ['ui', 'The summary, Q&A and export are rendered.'],
+      ['ui', 'A user gives the agent a task.'],
+      ['api', 'The task reaches the Strands agent.'],
+      ['agent', 'The agent reads untrusted content and plans a tool call.'],
+      ['model', 'Kimi K2.5 on Bedrock proposes the action.'],
+      ['api', 'ProvenanceGuard and ContextQuarantine stop the call at the tool boundary.'],
+      ['model', 'Decider 2B judges the action without seeing the untrusted text.'],
+      ['agent', 'Only an approved action runs.'],
     ],
-    link: '#project-documind',
+    link: '#project-tripwire',
+  },
+  kisan: {
+    title: 'Trace — Kisan Mitra',
+    steps: [
+      ['ui', 'A farmer asks a question aloud in Tamil.'],
+      ['api', 'LiveKit streams the audio and Deepgram Nova-3 transcribes it.'],
+      ['agent', 'The voice agent takes the turn.'],
+      ['model', 'Gemini picks a tool or hands off to the crop doctor.'],
+      ['retrieval', 'Live mandi prices and district weather are fetched.'],
+      ['data', 'Consent-based memory is read from SQLite.'],
+      ['api', 'The reply goes back over the LiveKit room.'],
+      ['ui', 'Murf Falcon speaks the answer.'],
+    ],
+    link: '#project-kisan',
   },
   cryptopulse: {
     title: 'Trace — CryptoPulse',
@@ -78,19 +92,6 @@ const FLOWS = {
       ['ui', 'React charts the forecast next to RMSE, MAE and R².'],
     ],
     link: '#project-cryptopulse',
-  },
-  opsagent: {
-    title: 'Trace — Supermarket Ops Agent',
-    steps: [
-      ['ui', 'Owner types “make a bill: 2kg sugar, 4 Maggi, UPI”.'],
-      ['api', 'The grammY handler skips any Telegram update it has already processed.'],
-      ['agent', 'The loop sends the message and 32 tool schemas.'],
-      ['model', 'Claude decides which tools to call.'],
-      ['agent', 'Tools run with validated inputs.'],
-      ['data', 'Postgres applies the change atomically, with stock guards.'],
-      ['ui', 'The reply and the PDF invoice go back to Telegram.'],
-    ],
-    link: '#project-opsagent',
   },
 };
 
@@ -238,12 +239,11 @@ const COMMANDS = [
   ['Sections', 'Experience & leadership', '#path'],
   ['Sections', 'Writing', '#writing'],
   ['Sections', 'Contact', '#contact'],
+  ['Projects', 'Tripwire', '#project-tripwire'],
+  ['Projects', 'Stereo road anomaly detection', '#project-stereo'],
+  ['Projects', 'Kisan Mitra', '#project-kisan'],
   ['Projects', 'CryptoPulse', '#project-cryptopulse'],
-  ['Projects', 'Supermarket Ops Agent', '#project-opsagent'],
-  ['Projects', 'DocuMind AI', '#project-documind'],
-  ['Projects', 'Crisis Response Coordinator', '#project-crisis'],
-  ['Projects', 'Bone density classification', '#project-bone'],
-  ['Projects', 'More builds & experiments', '#index'],
+  ['Projects', 'Open-source contributions', '#oss'],
   ['Elsewhere', 'GitHub', 'https://github.com/MdIbuA'],
   ['Elsewhere', 'LinkedIn', 'https://www.linkedin.com/in/mohamedibrahimbinabdullah'],
   ['Elsewhere', 'AWS Builder Center', 'https://builder.aws.com/community/@abufawaz'],
@@ -251,7 +251,7 @@ const COMMANDS = [
   ['Elsewhere', 'X', 'https://x.com/Ibu_dev'],
   ['Elsewhere', 'LeetCode', 'https://leetcode.com/u/Ibrahimalmuntasir'],
   ['Elsewhere', 'HackerRank', 'https://www.hackerrank.com/profile/ibrahimdev'],
-  ['Elsewhere', 'AWS Builder article — DocuMind', 'https://builder.aws.com/content/3IXxyXBIA0XvQy27nJLaev2clbM/weekend-showcase-challenge-documind-ai'],
+  ['Elsewhere', 'Blog', 'https://ibrahimabdullah-dev.blogspot.com/'],
   ['Actions', 'Email Ibu', 'mailto:ibrahimanees.work@gmail.com'],
 ];
 

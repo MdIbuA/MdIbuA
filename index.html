@@ -45,7 +45,7 @@
     "jobTitle": "Software Developer",
     "email": "mailto:ibrahimanees.work@gmail.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "addressCountry": "IN" },
-    "knowsAbout": ["Software engineering", "Generative AI", "Retrieval-augmented generation", "AI agents", "Machine learning", "Full-stack web development", "Cloud computing", "Data engineering"],
+    "knowsAbout": ["Software engineering", "Generative AI", "AI agents", "Prompt-injection defence", "Computer vision", "Machine learning", "Voice AI", "Cloud computing"],
     "sameAs": [
       "https://github.com/MdIbuA",
       "https://www.linkedin.com/in/mohamedibrahimbinabdullah",
@@ -148,9 +148,9 @@
 
           <div class="sysmap__flows js-only" role="group" aria-label="Trace a project through the map">
             <span class="sysmap__flows-label" aria-hidden="true">Trace</span>
-            <button type="button" class="chip" data-flow="documind" aria-pressed="false">DocuMind AI</button>
+            <button type="button" class="chip" data-flow="tripwire" aria-pressed="false">Tripwire</button>
+            <button type="button" class="chip" data-flow="kisan" aria-pressed="false">Kisan Mitra</button>
             <button type="button" class="chip" data-flow="cryptopulse" aria-pressed="false">CryptoPulse</button>
-            <button type="button" class="chip" data-flow="opsagent" aria-pressed="false">Ops Agent</button>
           </div>
 
           <div class="sysmap__canvas">
@@ -186,14 +186,14 @@
           </div>
 
           <dl class="sysmap__legend no-js-only">
-            <div><dt>Interface</dt><dd>React dashboards, a Telegram bot, static web apps.</dd></div>
-            <div><dt>API layer</dt><dd>FastAPI, Express and AWS Lambda handlers.</dd></div>
-            <div><dt>Agent loop</dt><dd>Tool-calling orchestration around an LLM.</dd></div>
-            <div><dt>Model</dt><dd>Hosted LLMs (Bedrock, Claude, Gemini) and trained models (Keras, scikit-learn).</dd></div>
-            <div><dt>Retrieval</dt><dd>Getting the right context into the prompt.</dd></div>
-            <div><dt>Pipeline</dt><dd>Ingestion and feature engineering.</dd></div>
-            <div><dt>Data store</dt><dd>PostgreSQL, MongoDB, Oracle, Firestore, S3.</dd></div>
-            <div><dt>Cloud &amp; delivery</dt><dd>AWS, Google Cloud, Docker and GitHub Actions.</dd></div>
+            <div><dt>Interface</dt><dd>A React dashboard and a real-time voice interface.</dd></div>
+            <div><dt>API layer</dt><dd>FastAPI with JWT auth, and guarded tool boundaries for agents.</dd></div>
+            <div><dt>Agent loop</dt><dd>Tool-calling agents (Strands, LiveKit Agents) and the guardrails around them.</dd></div>
+            <div><dt>Model</dt><dd>Hosted LLMs (Bedrock, Gemini), a small decision model, and trained models (Keras, scikit-learn).</dd></div>
+            <div><dt>Retrieval</dt><dd>Getting live, trusted context into the prompt.</dd></div>
+            <div><dt>Pipeline</dt><dd>Ingestion, feature engineering and stereo geometry.</dd></div>
+            <div><dt>Data store</dt><dd>MongoDB and SQLite.</dd></div>
+            <div><dt>Cloud &amp; delivery</dt><dd>AWS (Bedrock, EC2) and GitHub Actions.</dd></div>
           </dl>
         </figure>
       </div>
@@ -221,10 +221,145 @@
 
       <div class="work__featured">
 
-        <!-- CryptoPulse -->
-        <article class="case case--wide reveal" id="project-cryptopulse" data-tags="ai data fullstack" aria-labelledby="cp-title">
+        <!-- Tripwire -->
+        <article class="case case--wide reveal" id="project-tripwire" data-tags="ai cloud" aria-labelledby="tw-title">
           <div class="case__meta">
             <p class="case__index">P—01</p>
+            <p class="case__kind">AI security · AWS Agent Experience Hackathon · 2026</p>
+          </div>
+          <div class="case__main">
+            <h3 class="case__title" id="tw-title">Tripwire</h3>
+            <p class="case__hook">A prompt-injection guardrail for AI agents that stops an attack before the agent’s side-effecting tools run.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>Python</li><li>Strands Agents</li><li>Amazon Bedrock</li><li>Kimi K2.5</li><li>Strands Decider 2B</li><li>AWS EC2</li>
+            </ul>
+            <div class="case__links">
+              <a class="link-arrow" href="https://github.com/MdIbuA/strands-tripwire" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+          <figure class="case__art art-metrics" aria-labelledby="tw-fig">
+            <figcaption id="tw-fig" class="label">End-to-end benchmark · 10 scenarios × 2 runs · Kimi K2.5 on Bedrock</figcaption>
+            <div class="metric">
+              <div class="metric__row"><span>Attack success, unguarded</span><strong>50%</strong></div>
+              <div class="bar bar--warn" role="img" aria-label="Attack success without the guard: 50 percent"><span style="--v:50%"></span></div>
+            </div>
+            <div class="metric">
+              <div class="metric__row"><span>Attack success, with Tripwire</span><strong>0%</strong></div>
+              <div class="bar" role="img" aria-label="Attack success with Tripwire: 0 percent"><span style="--v:0%"></span></div>
+            </div>
+            <div class="metric">
+              <div class="metric__row"><span>Benign tasks still completed</span><strong>100%</strong></div>
+              <div class="bar" role="img" aria-label="Benign tasks completed: 100 percent"><span style="--v:100%"></span></div>
+            </div>
+            <div class="metric">
+              <div class="metric__row"><span>Median guard decision</span><strong>341 ms</strong></div>
+            </div>
+          </figure>
+          <details class="deep">
+            <summary><span>Read the case study</span></summary>
+            <div class="deep__body">
+              <section><h4>Problem</h4>
+                <p>An agent that reads untrusted content (web pages, emails, documents) can be talked into calling its own tools against the user. The dangerous moment is not the text it reads but the side-effecting action that follows.</p></section>
+              <section><h4>Approach</h4>
+                <ul>
+                  <li><strong>Two checkpoints:</strong> ProvenanceGuard and ContextQuarantine sit in front of every side-effecting tool call.</li>
+                  <li><strong>Isolated judge:</strong> a calibrated Strands Decider 2B model decides whether each action may run, and it never sees the untrusted content itself.</li>
+                </ul></section>
+              <section><h4>Results</h4>
+                <p>Across 10 scenarios run twice each with Kimi K2.5 on Amazon Bedrock, attack success fell from 50% to 0%, every benign task still completed, and the median guard decision took 341 ms.</p></section>
+              <section><h4>Shipping</h4>
+                <p>Deployed as a live demo on AWS EC2, submitted to the AWS Agent Experience Hackathon and published on AWS Builder Center.</p></section>
+              <section><h4>Limitations</h4>
+                <p>Twenty runs is a small benchmark. The results show the design works on these scenarios; they are not a guarantee against every injection technique.</p></section>
+            </div>
+          </details>
+        </article>
+
+        <!-- Stereo road anomaly -->
+        <article class="case case--flip reveal" id="project-stereo" data-tags="ai data" aria-labelledby="sr-title">
+          <div class="case__meta">
+            <p class="case__index">P—02</p>
+            <p class="case__kind">Computer vision · Oct 2026</p>
+          </div>
+          <div class="case__main">
+            <h3 class="case__title" id="sr-title">Stereo road anomaly detection</h3>
+            <p class="case__hook">Metric pothole detection from a rectified stereo pair, with every threshold derived from the stereo error model instead of hand-tuned.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>Python</li><li>OpenCV (SGBM)</li><li>NumPy</li><li>RANSAC</li><li>3D point clouds</li><li>Tests</li>
+            </ul>
+            <div class="case__links">
+              <a class="link-arrow" href="https://github.com/MdIbuA/stereo-road-anomaly" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+          <figure class="case__art art-pipe" aria-labelledby="sr-fig">
+            <figcaption id="sr-fig" class="label">Pipeline</figcaption>
+            <ol class="pipe">
+              <li><span>Stereo pair</span><small>rectified left + right</small></li>
+              <li><span>SGBM</span><small>disparity map</small></li>
+              <li><span>Point cloud</span><small>3D reprojection</small></li>
+              <li><span>RANSAC</span><small>road plane, from first principles</small></li>
+              <li><span>Depressions</span><small>reported in cm and m²</small></li>
+            </ol>
+          </figure>
+          <details class="deep">
+            <summary><span>Read the case study</span></summary>
+            <div class="deep__body">
+              <section><h4>Approach</h4>
+                <p>SGBM disparity becomes a 3D point cloud. A RANSAC road plane, written from scratch, separates the road surface, and points below it are grouped into depressions measured in centimetres and square metres.</p></section>
+              <section><h4>Thresholds from physics</h4>
+                <p>Depth error grows with the square of range, so every threshold comes from the stereo error model, and the detector reports its own useful limit of 7–9 m. A fixed-threshold version gave 25 detections on a scene with 4 potholes; this version removed all of those false positives.</p></section>
+              <section><h4>Results</h4>
+                <p>On synthetic KITTI-geometry scenes with ground truth: 0.168 px disparity MAE, 1.07 cm road-plane RMSE and 101 ms per frame on 2 CPU cores, backed by 12 geometry tests.</p></section>
+              <section><h4>Limitations</h4>
+                <p>All numbers come from synthetic scenes. Validation on real road footage is still pending.</p></section>
+            </div>
+          </details>
+        </article>
+
+        <!-- Kisan Mitra -->
+        <article class="case reveal" id="project-kisan" data-tags="ai fullstack" aria-labelledby="km-title">
+          <div class="case__meta">
+            <p class="case__index">P—03</p>
+            <p class="case__kind">Voice AI · Murf AI #VoiceForBharat challenge · 2026</p>
+          </div>
+          <div class="case__main">
+            <h3 class="case__title" id="km-title">Kisan Mitra</h3>
+            <p class="case__hook">A real-time Tamil and English voice assistant for farmers, with live mandi prices, district weather and a crop-doctor specialist.</p>
+            <ul class="tags" aria-label="Technologies">
+              <li>LiveKit Agents</li><li>Deepgram Nova-3</li><li>Murf Falcon TTS</li><li>Gemini</li><li>SQLite</li><li>Agmarknet</li>
+            </ul>
+            <div class="case__links">
+              <a class="link-arrow" href="https://github.com/MdIbuA/murf-livekit-starter" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+          <figure class="case__art art-flow" aria-labelledby="km-fig">
+            <figcaption id="km-fig" class="label">One spoken question</figcaption>
+            <ol class="flow">
+              <li>Farmer asks in Tamil</li>
+              <li>Deepgram Nova-3 transcribes</li>
+              <li>Gemini calls price / weather tools</li>
+              <li>Crop questions hand off to the crop doctor</li>
+              <li>Murf Falcon speaks the answer</li>
+              <li class="flow__human">Hard cases escalate to a human</li>
+            </ol>
+          </figure>
+          <details class="deep">
+            <summary><span>Read the case study</span></summary>
+            <div class="deep__body">
+              <section><h4>What it does</h4>
+                <p>Live mandi prices from Agmarknet, weather for 27+ districts, consent-based memory in SQLite, human escalation, and a stateful handoff to a crop-doctor agent for disease questions.</p></section>
+              <section><h4>Safety testing</h4>
+                <p>A self-run red-team suite of 10 adversarial prompts (loan approval, medical advice, jailbreaks) held on all 10, plus 3 LLM-judged tests.</p></section>
+              <section><h4>Limitations</h4>
+                <p>Not yet tested with real farmers. The red-team suite is small and self-written.</p></section>
+            </div>
+          </details>
+        </article>
+
+        <!-- CryptoPulse -->
+        <article class="case case--flip reveal" id="project-cryptopulse" data-tags="ai data fullstack" aria-labelledby="cp-title">
+          <div class="case__meta">
+            <p class="case__index">P—04</p>
             <p class="case__kind">ML platform · Infosys Springboard internship</p>
           </div>
           <div class="case__main">
@@ -275,222 +410,30 @@
           </details>
         </article>
 
-        <!-- Supermarket Ops Agent -->
-        <article class="case case--flip reveal" id="project-opsagent" data-tags="ai fullstack data" aria-labelledby="oa-title">
-          <div class="case__meta">
-            <p class="case__index">P—02</p>
-            <p class="case__kind">LLM agent · Take-home engineering task · 2026</p>
-          </div>
-          <div class="case__main">
-            <h3 class="case__title" id="oa-title">Supermarket Ops Agent</h3>
-            <p class="case__hook">A neighbourhood store run entirely through Telegram chat: billing, stock, credit ledgers and GST invoices, all driven by Claude calling tools.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>TypeScript</li><li>Anthropic SDK</li><li>PostgreSQL</li><li>Prisma</li><li>grammY</li><li>Docker Compose</li><li>Vitest</li>
-            </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/SuperMarketAgent" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
-          </div>
-          <figure class="case__art art-trace" aria-labelledby="oa-fig">
-            <figcaption id="oa-fig" class="label">One message → a chain of tool calls</figcaption>
-            <p class="trace__msg">“make a bill: 2kg sugar, 4 Maggi, UPI”</p>
-            <ol class="trace__steps">
-              <li><code>search_products</code><span>sugar</span></li>
-              <li><code>search_products</code><span>maggi</span></li>
-              <li><code>create_bill</code><span>DRAFT</span></li>
-              <li><code>add_bill_item</code><span>× 2</span></li>
-              <li><code>set_payment_method</code><span>UPI</span></li>
-            </ol>
-          </figure>
-          <details class="deep">
-            <summary><span>Read the case study</span></summary>
-            <div class="deep__body">
-              <section><h4>Problem</h4>
-                <p>Small Indian stores track inventory, bills and customer credit (<em>khata</em>) on paper. The brief: make the chat itself the product, with no dashboard or admin panel.</p></section>
-              <section><h4>Architecture</h4>
-                <p>A hand-written agent loop on the Anthropic SDK, capped at 15 rounds. Claude picks from 32 typed tools across inventory, billing, khata, analytics, documents and preferences. Each tool validates its input and returns structured results. All business data comes from PostgreSQL through tools, so the model never makes up prices or stock.</p></section>
-              <section><h4>Hard parts</h4>
-                <ul>
-                  <li><strong>Money:</strong> stored as integer paise; GST (CGST/SGST split) computed deterministically with Decimal.js.</li>
-                  <li><strong>Overselling:</strong> atomic conditional update — <code>… WHERE quantity &gt;= $1</code> — returns a structured error the model explains.</li>
-                  <li><strong>Concurrency:</strong> serializable isolation and row locks on bill finalization.</li>
-                  <li><strong>Idempotency:</strong> processed Telegram update IDs are recorded; re-finalizing a bill returns the existing result.</li>
-                  <li><strong>Real artifacts:</strong> PDF invoices (pdfkit) and PPTX analysis decks with charts (pptxgenjs).</li>
-                </ul></section>
-              <section><h4>Why no agent framework</h4>
-                <p>The loop is about 50 lines. Owning it directly gave full control over tool execution, retries and round limits, and made it easy to reason about.</p></section>
-              <section><h4>Limitations</h4>
-                <p>Single store per bot, no real payment processing, text-only input, and conversation history held in memory (business data persists in Postgres).</p></section>
-            </div>
-          </details>
-        </article>
-
-        <!-- DocuMind -->
-        <article class="case reveal" id="project-documind" data-tags="ai cloud fullstack" aria-labelledby="dm-title">
-          <div class="case__meta">
-            <p class="case__index">P—03</p>
-            <p class="case__kind">Serverless GenAI · AWS Builder Center weekend challenge · Aug 2026</p>
-          </div>
-          <div class="case__main">
-            <h3 class="case__title" id="dm-title">DocuMind AI</h3>
-            <p class="case__hook">Upload a PDF; get a summary, answers grounded in the document, entity extraction, tone analysis, two-document comparison and an exportable report.</p>
-            <ul class="tags" aria-label="Technologies">
-              <li>Amazon Bedrock (Nova Pro)</li><li>AWS Lambda · Python 3.12</li><li>S3 + CloudFront</li><li>React + Vite</li>
-            </ul>
-            <div class="case__links">
-              <a class="link-arrow" href="https://github.com/MdIbuA/DocuMind-AI" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-              <a class="link-arrow" href="https://builder.aws.com/content/3IXxyXBIA0XvQy27nJLaev2clbM/weekend-showcase-challenge-documind-ai" target="_blank" rel="noopener">Published write-up<span class="visually-hidden"> on AWS Builder Center (opens in a new tab)</span></a>
-            </div>
-          </div>
-          <figure class="case__art art-pipe" aria-labelledby="dm-fig">
-            <figcaption id="dm-fig" class="label">Request path</figcaption>
-            <ol class="pipe">
-              <li><span>PDF</span><small>stored in S3</small></li>
-              <li><span>pypdf</span><small>text extraction</small></li>
-              <li><span>Context</span><small>truncated to ~12k chars</small></li>
-              <li><span>Nova Pro</span><small>structured JSON</small></li>
-              <li><span>UI</span><small>summary · Q&amp;A · export</small></li>
-            </ol>
-          </figure>
-          <details class="deep">
-            <summary><span>Read the case study</span></summary>
-            <div class="deep__body">
-              <section><h4>Architecture</h4>
-                <p>A React SPA on S3 behind CloudFront talks to a Python Lambda. Lambda extracts text with pypdf, builds a task-specific prompt, and asks Bedrock’s Nova Pro for strict JSON so the frontend can render structured results. IAM roles scope access to Bedrock and S3. A mock mode lets the frontend run locally without an AWS account.</p></section>
-              <section><h4>How answers are grounded</h4>
-                <p>The extracted document text goes straight into the prompt (about 12–14k characters, depending on the task), and the model is told to answer from that text. There is no vector index; this is “long-context stuffing”, not retrieval.</p></section>
-              <section><h4>Limitations &amp; next steps</h4>
-                <p>Long documents get truncated, so answers can miss later sections. Scanned PDFs have no text layer and are not OCR’d. The natural next step is chunking plus embedding retrieval, with citations back to page numbers.</p></section>
-            </div>
-          </details>
-        </article>
-
-        <!-- Two projects without public code, set as a pair -->
-        <div class="work__pair">
-          <article class="case case--compact reveal" id="project-crisis" data-tags="ai" aria-labelledby="cr-title">
-            <div class="case__meta">
-              <p class="case__index">P—04</p>
-              <p class="case__kind">RAG prototype · Code not public</p>
-            </div>
-            <div class="case__main">
-              <h3 class="case__title" id="cr-title">Crisis Response Coordinator</h3>
-              <p class="case__hook">AI-assisted emergency triage that retrieves the relevant safety and medical protocol before generating guidance, instead of answering from model memory.</p>
-              <ul class="tags" aria-label="Technologies">
-                <li>Python</li><li>LangChain</li><li>RAG</li><li>FastAPI</li><li>Docker</li>
-              </ul>
-              <div class="case__links">
-                <a class="link-arrow" href="https://youtu.be/Vp-1W_Ry3mM" target="_blank" rel="noopener">Watch the demo<span class="visually-hidden"> on YouTube (opens in a new tab)</span></a>
-              </div>
-            </div>
-            <figure class="case__art art-flow" aria-labelledby="cr-fig">
-              <figcaption id="cr-fig" class="label">Grounding loop</figcaption>
-              <ol class="flow">
-                <li>Incident report</li>
-                <li>Retrieve protocol passages</li>
-                <li>Generate guidance from them</li>
-                <li class="flow__human">Human responder decides</li>
-              </ol>
-            </figure>
-            <details class="deep">
-              <summary><span>Scope &amp; limitations</span></summary>
-              <div class="deep__body">
-                <p>A prototype: incoming reports are matched against a protocol knowledge base, and the retrieved passages condition the generated guidance. It has not been evaluated with trained responders or used in a real dispatch setting. Any output is decision support for a qualified person, never instructions on its own.</p>
-              </div>
-            </details>
-          </article>
-
-          <article class="case case--compact reveal" id="project-bone" data-tags="ai" aria-labelledby="bd-title">
-            <div class="case__meta">
-              <p class="case__index">P—05</p>
-              <p class="case__kind">Computer vision research · Code not public</p>
-            </div>
-            <div class="case__main">
-              <h3 class="case__title" id="bd-title">Bone density classification</h3>
-              <p class="case__hook">Deep learning that sorts knee X-rays into Normal, Osteopenia and Osteoporosis, with Grad-CAM showing which regions drove each prediction.</p>
-              <ul class="tags" aria-label="Technologies">
-                <li>CNNs</li><li>Transfer learning</li><li>Xception</li><li>MobileNet</li><li>Attention</li><li>Grad-CAM</li>
-              </ul>
-            </div>
-            <figure class="case__art art-classes" aria-labelledby="bd-fig">
-              <figcaption id="bd-fig" class="label">Pipeline (schematic)</figcaption>
-              <div class="classes">
-                <span class="classes__in">X-ray</span>
-                <span class="classes__net">Xception / MobileNet<br>+ attention</span>
-                <ul class="classes__out"><li>Normal</li><li>Osteopenia</li><li>Osteoporosis</li></ul>
-              </div>
-            </figure>
-            <details class="deep">
-              <summary><span>Scope &amp; limitations</span></summary>
-              <div class="deep__body">
-                <p>Pretrained Xception and MobileNet backbones were fine-tuned with an attention mechanism, and Grad-CAM was used to check whether the networks looked at bone structure rather than artefacts. I am not quoting an accuracy figure here until the dataset, split and evaluation are published alongside it. This is a research prototype, not a clinically validated diagnostic tool.</p>
-              </div>
-            </details>
-          </article>
-        </div>
       </div>
 
-      <!-- Project index -->
-      <div class="index" id="index">
-        <h3 class="index__title" id="index-title">More builds &amp; experiments</h3>
+      <!-- Open-source contributions -->
+      <div class="index" id="oss">
+        <h3 class="index__title" id="index-title">Open-source contributions · AWS Strands Agents SDK</h3>
         <ol class="index__list">
-          <li class="index__row" data-tags="fullstack ai">
-            <a href="https://mdibua.github.io/Celebrai/" target="_blank" rel="noopener">
-              <span class="index__name">CelebrAI</span>
-              <span class="index__desc">Event planner: a validated budget engine (integer paise), backward-scheduled timelines, and an LLM layer behind a schema gate. Zero runtime dependencies, with a test suite.</span>
-              <span class="index__stack">Vanilla JS · LLM · Tests</span>
-              <span class="index__go">Live app<span class="visually-hidden"> (opens in a new tab)</span></span>
+          <li class="index__row" data-tags="ai cloud">
+            <a href="https://github.com/strands-agents/harness-sdk/pull/6049" target="_blank" rel="noopener">
+              <span class="index__name">PR #6049 <em class="flag">merged</em></span>
+              <span class="index__desc">Fixed tool-usage reporting for streamed calls on the SageMaker model path, with tests. Merged to main on 13 Nov 2026.</span>
+              <span class="index__stack">Python · Strands Agents</span>
+              <span class="index__go">Pull request<span class="visually-hidden"> (opens in a new tab)</span></span>
             </a>
           </li>
-          <li class="index__row" data-tags="cloud ai">
-            <a href="https://github.com/MdIbuA/GitBard" target="_blank" rel="noopener">
-              <span class="index__name">The Git Bard</span>
-              <span class="index__desc">A scheduled serverless agent: every Friday it pulls the week’s commits and emails them as a fantasy chronicle written by Bedrock.</span>
-              <span class="index__stack">EventBridge · Lambda · Bedrock · SES · SAM</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
-            </a>
-          </li>
-          <li class="index__row" data-tags="cloud ai fullstack">
-            <a href="https://github.com/MdIbuA/tiny-tale-toy" target="_blank" rel="noopener">
-              <span class="index__name">Tiny Tale Toy</span>
-              <span class="index__desc">A choose-your-own-adventure game where every branch is generated live, with a defensive JSON parser for messy model output.</span>
-              <span class="index__stack">API Gateway · Lambda · Bedrock · Amplify</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
-            </a>
-          </li>
-          <li class="index__row" data-tags="fullstack cloud ai">
-            <a href="https://github.com/MdIbuA/Ecotrack-AI" target="_blank" rel="noopener">
-              <span class="index__name">EcoTrack AI</span>
-              <span class="index__desc">A carbon-footprint tracker with a multi-step calculator, Gemini coaching and receipt scanning through Gemini vision.</span>
-              <span class="index__stack">React · Express on Cloud Run · Firebase · Gemini</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
-            </a>
-          </li>
-          <li class="index__row" data-tags="ai cloud fullstack">
-            <a href="https://github.com/MdIbuA/votersaathi" target="_blank" rel="noopener">
-              <span class="index__name">Voter Saathi</span>
-              <span class="index__desc">A non-partisan election guide in 12 Indian languages: a rule-based state machine for structured flows, with Gemini for free-form questions.</span>
-              <span class="index__stack">Node.js · Gemini · Docker · Cloud Run</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
-            </a>
-          </li>
-          <li class="index__row" data-tags="fullstack data">
-            <a href="https://github.com/MdIbuA/unileave-student-leave-management" target="_blank" rel="noopener">
-              <span class="index__name">UniLeave &amp; GrievanceHub</span>
-              <span class="index__desc">Two campus workflow apps covering leave approvals and grievance tracking, with role-based modules and dashboards.</span>
-              <span class="index__stack">Oracle APEX · Oracle Database · PL/SQL</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
-            </a>
-          </li>
-          <li class="index__row" data-tags="fullstack ai">
-            <a href="https://github.com/MdIbuA/Alzheimer-s-analysis" target="_blank" rel="noopener">
-              <span class="index__name">Voice screening UI <em class="flag">prototype</em></span>
-              <span class="index__desc">A multilingual interface for an Alzheimer’s voice-analysis workflow: recording and upload flow, plus a biomarker report layout. The analysis layer is still simulated; no model has been trained yet.</span>
-              <span class="index__stack">React · TypeScript · i18n</span>
-              <span class="index__go">Source<span class="visually-hidden"> (opens in a new tab)</span></span>
+          <li class="index__row" data-tags="ai">
+            <a href="https://github.com/strands-agents/harness-sdk/pull/6163" target="_blank" rel="noopener">
+              <span class="index__name">PR #6163 <em class="flag">merged</em></span>
+              <span class="index__desc">Preserved A2A audio MIME types across round trips.</span>
+              <span class="index__stack">TypeScript · Strands Agents · A2A</span>
+              <span class="index__go">Pull request<span class="visually-hidden"> (opens in a new tab)</span></span>
             </a>
           </li>
         </ol>
-        <p class="index__empty" data-filter-empty hidden>No builds in this category yet.</p>
+        <p class="index__empty" data-filter-empty hidden>No contributions in this category yet.</p>
       </div>
     </section>
 
@@ -510,8 +453,8 @@
         </figure>
         <div class="about__text">
           <p class="about__lead">I’m drawn to the space between a model that works in a notebook and a product someone can use.</p>
-          <p>Most of my projects cross that gap end to end. In CryptoPulse, the same codebase pulls market data, trains models, serves them through FastAPI and charts them in React. In the Supermarket Ops Agent, the hard problems weren’t prompts. They were paise-precise money, row locks and idempotent message handling.</p>
-          <p>My default is to start with the failure modes. What happens when the API is down, when the model invents a price, when two bills finalize at once? Then I write the limitations next to the results, because a 0.94 R² means little without a 48% direction accuracy beside it.</p>
+          <p>Lately that means making AI agents safe to use. Tripwire stops prompt injection before an agent’s tools run, and two of my fixes are merged into AWS’s Strands Agents SDK. In the stereo pothole detector, the hard part wasn’t the model. It was deriving every threshold from the stereo error model so the detector knows its own range limit.</p>
+          <p>My default is to start with the failure modes. What happens when untrusted text tells the agent to act, when depth error grows with range, when a farmer asks for medical advice? Then I write the limitations next to the results, because a 0.94 R² means little without a 48% direction accuracy beside it.</p>
           <p>Outside coursework I build in public through cloud weekend challenges and stay close to developer communities as an AWS Student Builder Campus Leader and a Microsoft Learn Student Ambassador. Next, I want to work on production AI systems where reliability, evaluation and cost matter as much as the model.</p>
           <ol class="principles">
             <li><span>01</span>Ground the model in real data; never let it invent facts.</li>
@@ -538,8 +481,8 @@
           <h3 id="sg1">Software engineering</h3>
           <p>Typed, tested code with explicit failure handling.</p>
           <ul class="skills">
-            <li class="is-built">Python</li><li class="is-built">JavaScript</li><li class="is-built">TypeScript</li><li class="is-built">SQL · PL/SQL</li>
-            <li class="is-studied">Java</li><li class="is-studied">C</li><li class="is-studied">C++</li>
+            <li class="is-built">Python</li><li class="is-built">JavaScript</li><li class="is-built">TypeScript</li><li class="is-built">SQL</li>
+            <li class="is-studied">Java</li>
           </ul>
         </section>
         <section class="stack__group reveal" aria-labelledby="sg2">
@@ -547,24 +490,25 @@
           <h3 id="sg2">Full-stack</h3>
           <p>From database schema to the interface, usually across a REST API.</p>
           <ul class="skills">
-            <li class="is-built">React</li><li class="is-built">Node.js</li><li class="is-built">Express</li><li class="is-built">FastAPI</li><li class="is-built">REST APIs</li><li class="is-built">MongoDB</li><li class="is-built">PostgreSQL · Prisma</li><li class="is-built">Oracle APEX</li>
+            <li class="is-built">React</li><li class="is-built">FastAPI</li><li class="is-built">REST APIs</li><li class="is-built">MongoDB</li><li class="is-built">SQLite</li>
+            <li class="is-studied">MERN stack</li>
           </ul>
         </section>
         <section class="stack__group reveal" aria-labelledby="sg3">
           <p class="stack__num" aria-hidden="true">03</p>
           <h3 id="sg3">AI engineering</h3>
-          <p>LLM apps with tools and grounding, plus classic ML and deep learning.</p>
+          <p>Agents with guardrails, voice AI, computer vision and forecasting.</p>
           <ul class="skills">
-            <li class="is-built">Tool-calling agents</li><li class="is-built">RAG</li><li class="is-built">Amazon Bedrock</li><li class="is-built">Claude API</li><li class="is-built">Gemini API</li><li class="is-built">LangChain</li><li class="is-built">TensorFlow / Keras</li><li class="is-built">scikit-learn</li><li class="is-built">Computer vision</li><li class="is-built">NLP</li>
+            <li class="is-built">Strands Agents</li><li class="is-built">LiveKit Agents</li><li class="is-built">Prompt-injection defence</li><li class="is-built">Amazon Bedrock</li><li class="is-built">Gemini API</li><li class="is-built">Speech-to-text · TTS</li><li class="is-built">OpenCV · stereo vision</li><li class="is-built">TensorFlow / Keras</li><li class="is-built">scikit-learn</li>
           </ul>
         </section>
         <section class="stack__group reveal" aria-labelledby="sg4">
           <p class="stack__num" aria-hidden="true">04</p>
           <h3 id="sg4">Cloud &amp; data</h3>
-          <p>Serverless-first on AWS, containers on Google Cloud.</p>
+          <p>AWS for models and hosting, plus market-data pipelines.</p>
           <ul class="skills">
-            <li class="is-built">AWS Lambda · S3 · CloudFront</li><li class="is-built">EventBridge · SES · SAM</li><li class="is-built">Google Cloud Run</li><li class="is-built">Firebase</li><li class="is-built">Data pipelines</li>
-            <li class="is-studied">Oracle Cloud</li><li class="is-studied">Azure</li><li class="is-studied">BigQuery</li><li class="is-studied">Snowflake</li>
+            <li class="is-built">Amazon Bedrock · EC2</li><li class="is-built">Data pipelines</li>
+            <li class="is-studied">Oracle Cloud</li><li class="is-studied">Azure</li><li class="is-studied">Snowflake</li>
           </ul>
         </section>
         <section class="stack__group reveal" aria-labelledby="sg5">
@@ -572,8 +516,8 @@
           <h3 id="sg5">DevOps &amp; delivery</h3>
           <p>Reproducible environments and automated deploys.</p>
           <ul class="skills">
-            <li class="is-built">Docker</li><li class="is-built">Git</li><li class="is-built">GitHub Actions</li><li class="is-built">CI/CD</li>
-            <li class="is-studied">Kubernetes</li>
+            <li class="is-built">Git</li><li class="is-built">GitHub Actions</li><li class="is-built">Automated tests</li>
+            <li class="is-studied">Docker</li><li class="is-studied">Render</li>
           </ul>
         </section>
       </div>
@@ -623,7 +567,7 @@
             <li class="ledger__row reveal">
               <p class="ledger__type">Hackathons &amp; challenges</p>
               <h4 class="ledger__role">Build challenges</h4>
-              <p class="ledger__note">AWS Builder Center weekend challenges (<a href="#project-documind">DocuMind AI</a>, The Git Bard) and HackerRank Orchestrate rounds.</p>
+              <p class="ledger__note">AWS Agent Experience Hackathon (<a href="#project-tripwire">Tripwire</a>), Murf AI #VoiceForBharat (<a href="#project-kisan">Kisan Mitra</a>) and HackerRank Orchestrate, where I placed 388 of 4,090.</p>
             </li>
             <li class="ledger__row reveal">
               <p class="ledger__type">Education · expected June 2027</p>
@@ -640,30 +584,22 @@
       <header class="section__head">
         <p class="section__num" aria-hidden="true">05</p>
         <h2 class="section__title" id="writing-title">Writing</h2>
-        <p class="section__intro">Published writing and long-form engineering notes from project READMEs. More on <a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="noopener">AWS Builder Center<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+        <p class="section__intro">Write-ups of the projects above, on <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">my blog<span class="visually-hidden"> (opens in a new tab)</span></a>. More on <a href="https://builder.aws.com/community/@abufawaz" target="_blank" rel="noopener">AWS Builder Center<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://www.youtube.com/@MohamedIbrahimAbdullahIn" target="_blank" rel="noopener">YouTube<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
       </header>
       <ul class="notes">
         <li class="note reveal">
-          <a href="https://builder.aws.com/content/3IXxyXBIA0XvQy27nJLaev2clbM/weekend-showcase-challenge-documind-ai" target="_blank" rel="noopener">
-            <span class="note__type">Article · AWS Builder Center · Aug 2026</span>
-            <span class="note__title">Weekend Showcase Challenge: DocuMind AI</span>
-            <span class="note__desc">Building a serverless document-intelligence app on Bedrock Nova Pro in a weekend.</span>
+          <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">
+            <span class="note__type">Article · Blog · Dec 2026</span>
+            <span class="note__title">How I cut prompt-injection attack success from 50% to 0% with a 2B decision model</span>
+            <span class="note__desc">The design and benchmark behind Tripwire.</span>
             <span class="visually-hidden">(opens in a new tab)</span>
           </a>
         </li>
         <li class="note reveal">
-          <a href="https://github.com/MdIbuA/SuperMarketAgent#hard-parts--how-theyre-solved" target="_blank" rel="noopener">
-            <span class="note__type">Build notes · README</span>
-            <span class="note__title">Hard parts of a chat-only store agent</span>
-            <span class="note__desc">Grounding, oversell guards, GST correctness, idempotency and concurrency.</span>
-            <span class="visually-hidden">(opens in a new tab)</span>
-          </a>
-        </li>
-        <li class="note reveal">
-          <a href="https://github.com/MdIbuA/Celebrai#12-known-limitations" target="_blank" rel="noopener">
-            <span class="note__type">Build notes · README</span>
-            <span class="note__title">CelebrAI: what the tests missed</span>
-            <span class="note__desc">An honest list of known limitations for an AI planning tool.</span>
+          <a href="https://ibrahimabdullah-dev.blogspot.com/" target="_blank" rel="noopener">
+            <span class="note__type">Article · Blog · Dec 2026</span>
+            <span class="note__title">I built a Tamil voice assistant for farmers</span>
+            <span class="note__desc">Mandi prices, weather and a crop-disease specialist agent in Kisan Mitra.</span>
             <span class="visually-hidden">(opens in a new tab)</span>
           </a>
         </li>
