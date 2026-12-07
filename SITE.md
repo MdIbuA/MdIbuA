@@ -39,7 +39,7 @@ Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSO
 
 ## Editing content
 
-- **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Smaller builds are `.index__row` items.
+- **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Open-source contributions are `.index__row` items in `#oss`. The page shows only the projects on the CV; keep it that way rather than adding every repo.
 - **System map:** node positions live in the inline `--x/--y` styles, and edges are `<line data-edge="a-b">` using the same 0–100 coordinates. Node descriptions and project traces are in `NODES` and `FLOWS` at the top of `assets/js/main.js`.
 - **Command menu:** the `COMMANDS` array in `main.js`.
 - **Skills:** `is-built` means the skill was used in a project on the page; `is-studied` means coursework or training.

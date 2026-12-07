@@ -55,6 +55,19 @@ Currently working toward becoming a **GitHub Campus Expert**, helping peers expl
   <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12&height=2&width=100%"/>
 </p>
 
+## 🚀 Featured Projects
+
+| Project | What it does |
+|---|---|
+| 🛡️ [**Tripwire**](https://github.com/MdIbuA/strands-tripwire) | Prompt-injection guardrail for AI agents. Cut attack success from 50% to 0% while 100% of benign tasks still completed (Strands, Amazon Bedrock). |
+| 🛣️ [**Stereo road anomaly detection**](https://github.com/MdIbuA/stereo-road-anomaly) | Metric pothole detection from a stereo pair: SGBM disparity, 3D point cloud and a from-scratch RANSAC road plane (OpenCV). |
+| 🌾 [**Kisan Mitra**](https://github.com/MdIbuA/murf-livekit-starter) | Real-time Tamil and English voice assistant for farmers with live mandi prices, weather and a crop-doctor agent (LiveKit, Deepgram, Murf, Gemini). |
+| 📈 [**CryptoPulse**](https://github.com/MdIbuA/CryptoPulse) | Full-stack crypto forecasting platform with LSTM and Gradient Boosting models (Infosys Springboard internship). |
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12&height=2&width=100%"/>
+</p>
+
 ## ✨ Highlights & Contributions
 
 <table>
@@ -68,9 +81,8 @@ Currently working toward becoming a **GitHub Campus Expert**, helping peers expl
 </td>
 <td valign="top" width="33%">
 
-### 🌐 Open Source & Research
-- 🧠 AI Alzheimer's Detection (Voice Biomarkers)
-- 🧬 Quantum Error Correction Experiments
+### 🌐 Open Source
+- 🧩 2 merged PRs to AWS Strands Agents SDK ([#6049](https://github.com/strands-agents/harness-sdk/pull/6049), [#6163](https://github.com/strands-agents/harness-sdk/pull/6163))
 
 </td>
 <td valign="top" width="33%">
