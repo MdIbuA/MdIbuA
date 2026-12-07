@@ -1,200 +1,76 @@
-// The Engineering Playground — progressive enhancement only.
-// Every feature here is optional: the page is complete without JavaScript.
+// Portfolio — progressive enhancement only.
+// The page is complete without JavaScript; this adds the theme switch, mobile menu,
+// project filters, a search menu (Ctrl/⌘+K or "/"), scroll reveals and copy-email.
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const root = document.documentElement;
 
 /* ---------------------------------------------------------------------------
-   System map data. Every "where" link points at a project on this page.
+   Light / dark theme. With nothing saved, follow the system setting.
 --------------------------------------------------------------------------- */
-const NODES = {
-  ui: {
-    title: 'Interface',
-    body: 'Where a person meets the system: a React forecasting dashboard, and a real-time voice interface in Tamil and English.',
-    where: [['CryptoPulse dashboard', '#project-cryptopulse'], ['Kisan Mitra voice', '#project-kisan']],
-  },
-  api: {
-    title: 'API layer',
-    body: 'Validates input, enforces auth and decides which requests may reach the rest of the system. FastAPI with JWT, and guarded tool boundaries for agents.',
-    where: [['FastAPI + JWT in CryptoPulse', '#project-cryptopulse'], ['Tool checkpoints in Tripwire', '#project-tripwire']],
-  },
-  agent: {
-    title: 'Agent loop',
-    body: 'Lets an LLM choose tools, runs them, and feeds the results back. The interesting part is what an agent is not allowed to do, and who decides.',
-    where: [['Guarded Strands agent', '#project-tripwire'], ['LiveKit voice agent + handoff', '#project-kisan'], ['Strands SDK fixes', '#oss']],
-  },
-  model: {
-    title: 'Model',
-    body: 'Inference, from hosted LLMs (Kimi K2.5 on Bedrock, Gemini) and a small 2B decision model to models I trained myself (Keras LSTMs, Gradient Boosting).',
-    where: [['Decider 2B', '#project-tripwire'], ['Gemini', '#project-kisan'], ['LSTM + GBR', '#project-cryptopulse']],
-  },
-  retrieval: {
-    title: 'Retrieval',
-    body: 'Gets trusted, current context into the prompt so answers come from sources, not model memory: live mandi prices and district weather through tools.',
-    where: [['Agmarknet + weather tools', '#project-kisan']],
-  },
-  pipeline: {
-    title: 'Data pipeline',
-    body: 'Ingestion and feature engineering: paginated market-data pulls with a fallback source, and stereo disparity turned into a metric 3D point cloud.',
-    where: [['Binance → features', '#project-cryptopulse'], ['Stereo → point cloud', '#project-stereo']],
-  },
-  data: {
-    title: 'Data store',
-    body: 'The source of truth: users and forecast history in MongoDB, and consent-based conversation memory in SQLite.',
-    where: [['MongoDB', '#project-cryptopulse'], ['SQLite memory', '#project-kisan']],
-  },
-  cloud: {
-    title: 'Cloud & delivery',
-    body: 'The boundary everything runs inside: models on Amazon Bedrock, a live demo on EC2, and GitHub Actions to ship.',
-    where: [['Bedrock + EC2 demo', '#project-tripwire']],
-  },
-};
-
-const EDGES = $$('[data-edge]').map((el) => ({ el, a: el.dataset.edge.split('-')[0], b: el.dataset.edge.split('-')[1] }));
-
-const FLOWS = {
-  tripwire: {
-    title: 'Trace — Tripwire',
-    steps: [
-      ['ui', 'A user gives the agent a task.'],
-      ['api', 'The task reaches the Strands agent.'],
-      ['agent', 'The agent reads untrusted content and plans a tool call.'],
-      ['model', 'Kimi K2.5 on Bedrock proposes the action.'],
-      ['api', 'ProvenanceGuard and ContextQuarantine stop the call at the tool boundary.'],
-      ['model', 'Decider 2B judges the action without seeing the untrusted text.'],
-      ['agent', 'Only an approved action runs.'],
-    ],
-    link: '#project-tripwire',
-  },
-  kisan: {
-    title: 'Trace — Kisan Mitra',
-    steps: [
-      ['ui', 'A farmer asks a question aloud in Tamil.'],
-      ['api', 'LiveKit streams the audio and Deepgram Nova-3 transcribes it.'],
-      ['agent', 'The voice agent takes the turn.'],
-      ['model', 'Gemini picks a tool or hands off to the crop doctor.'],
-      ['retrieval', 'Live mandi prices and district weather are fetched.'],
-      ['data', 'Consent-based memory is read from SQLite.'],
-      ['api', 'The reply goes back over the LiveKit room.'],
-      ['ui', 'Murf Falcon speaks the answer.'],
-    ],
-    link: '#project-kisan',
-  },
-  cryptopulse: {
-    title: 'Trace — CryptoPulse',
-    steps: [
-      ['pipeline', 'Pull OHLCV candles from Binance (CSV fallback).'],
-      ['pipeline', 'Engineer moving averages, volatility and returns.'],
-      ['model', 'Gradient Boosting or the LSTM forecasts each horizon.'],
-      ['api', 'FastAPI serves the forecast and its metrics.'],
-      ['data', 'MongoDB stores users and forecast history.'],
-      ['ui', 'React charts the forecast next to RMSE, MAE and R².'],
-    ],
-    link: '#project-cryptopulse',
-  },
-};
-
-function initSystemMap() {
-  const map = $('[data-sysmap]');
-  if (!map) return;
-  const panel = $('[data-sysmap-panel]', map);
-  const nodeBtns = $$('[data-node]', map);
-  const flowBtns = $$('[data-flow]', map);
-  const byId = Object.fromEntries(nodeBtns.map((b) => [b.dataset.node, b]));
-  let flowTimer = null;
-
-  const clear = () => {
-    window.clearTimeout(flowTimer);
-    map.classList.remove('has-selection', 'has-cloud');
-    nodeBtns.forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-linked', 'is-current'); });
-    flowBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    EDGES.forEach((e) => e.el.classList.remove('is-active'));
+function initTheme() {
+  const btn = $('[data-theme-toggle]');
+  if (!btn) return;
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : prefersDark.matches);
+  const sync = () => {
+    const dark = isDark();
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#15130f' : '#f4efe4'; });
   };
-
-  const linkList = (pairs) =>
-    `<p class="sysmap__panel-links">${pairs.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</p>`;
-
-  const selectNode = (id) => {
-    const wasPressed = byId[id].getAttribute('aria-pressed') === 'true';
-    clear();
-    if (wasPressed) { resetPanel(); return; }
-    const info = NODES[id];
-    map.classList.add('has-selection');
-    byId[id].setAttribute('aria-pressed', 'true');
-    if (id === 'cloud') {
-      map.classList.add('has-cloud');
-      nodeBtns.forEach((b) => b !== byId[id] && b.classList.add('is-linked'));
-    } else {
-      EDGES.forEach((e) => {
-        if (e.a === id || e.b === id) {
-          e.el.classList.add('is-active');
-          byId[e.a === id ? e.b : e.a].classList.add('is-linked');
-        }
-      });
-    }
-    panel.innerHTML = `<p class="sysmap__panel-title">${info.title}</p>
-      <p class="sysmap__panel-body">${info.body}</p>${linkList(info.where)}`;
-  };
-
-  const resetPanel = () => {
-    panel.innerHTML = `<p class="sysmap__panel-title">Nothing selected</p>
-      <p class="sysmap__panel-body">Each box is a layer I have built in a real project. Pick one to see its job and where it shows up in my work.</p>`;
-  };
-
-  const runFlow = (key, btn) => {
-    const wasPressed = btn.getAttribute('aria-pressed') === 'true';
-    clear();
-    if (wasPressed) { resetPanel(); return; }
-    const flow = FLOWS[key];
-    btn.setAttribute('aria-pressed', 'true');
-    map.classList.add('has-selection');
-    panel.innerHTML = `<p class="sysmap__panel-title">${flow.title}</p>
-      <ol class="sysmap__steps">${flow.steps.map(([n, t]) => `<li><span><strong>${NODES[n].title}</strong> — ${t}</span></li>`).join('')}</ol>
-      ${linkList([['Read the case study', flow.link]])}`;
-    const items = $$('.sysmap__steps li', panel);
-
-    const show = (i) => {
-      nodeBtns.forEach((b) => b.classList.remove('is-current'));
-      items.forEach((li, j) => li.classList.toggle('is-current', j === i));
-      const [n] = flow.steps[i];
-      byId[n].classList.add('is-current', 'is-linked');
-      // Light the edge to the most recent earlier step that connects to this node.
-      for (let j = i - 1; j >= 0; j -= 1) {
-        const prev = flow.steps[j][0];
-        const edge = EDGES.find((e) => (e.a === prev && e.b === n) || (e.b === prev && e.a === n));
-        if (edge) { edge.el.classList.add('is-active'); break; }
-      }
-    };
-
-    if (reduceMotion.matches) {
-      flow.steps.forEach((_, i) => show(i));
-      nodeBtns.forEach((b) => b.classList.remove('is-current'));
-      items.forEach((li) => li.classList.remove('is-current'));
-      return;
-    }
-    let i = 0;
-    const tick = () => {
-      show(i);
-      i += 1;
-      if (i < flow.steps.length) flowTimer = window.setTimeout(tick, 900);
-    };
-    tick();
-  };
-
-  nodeBtns.forEach((btn) => btn.addEventListener('click', () => selectNode(btn.dataset.node)));
-  flowBtns.forEach((btn) => btn.addEventListener('click', () => runFlow(btn.dataset.flow, btn)));
-
-  // Arrow keys move focus between nodes in reading order; Escape clears.
-  map.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { clear(); resetPanel(); return; }
-    const i = nodeBtns.indexOf(document.activeElement);
-    if (i === -1) return;
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    nodeBtns[(i + step + nodeBtns.length) % nodeBtns.length].focus();
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* private mode: choice lasts for this page only */ }
+    sync();
   });
+  prefersDark.addEventListener('change', sync);
+  sync();
+}
+
+/* ---------------------------------------------------------------------------
+   Header: mobile menu, scrolled state, current section
+--------------------------------------------------------------------------- */
+function initHeader() {
+  const header = $('[data-header]');
+  const toggle = $('[data-menu-toggle]');
+  const nav = $('#site-nav');
+
+  const setMenu = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  };
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
+  });
+  window.matchMedia('(min-width: 52.01em)').addEventListener('change', () => setMenu(false));
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mark the section in view. Cleared when no nav section is in view (e.g. the hero).
+  const links = $$('a[href^="#"]', nav);
+  const sections = links.map((a) => $(a.getAttribute('href'))).filter(Boolean);
+  if (!('IntersectionObserver' in window)) return;
+  const visible = new Set();
+  const update = () => {
+    const current = sections.find((s) => visible.has(s));
+    links.forEach((a) => {
+      if (current && a.getAttribute('href') === `#${current.id}`) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+    update();
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach((s) => io.observe(s));
 }
 
 /* ---------------------------------------------------------------------------
@@ -203,39 +79,37 @@ function initSystemMap() {
 function initFilters() {
   const buttons = $$('[data-filter]');
   if (!buttons.length) return;
-  const items = $$('#work [data-tags]');
+  const cases = $$('.case[data-tags]');
+  const ossRows = $$('.oss__item[data-tags]');
   const status = $('[data-filter-status]');
   const empty = $('[data-filter-empty]');
-  const indexRows = $$('.index__row');
-  const pair = $('.work__pair');
+  const matches = (el, f) => f === 'all' || el.dataset.tags.split(' ').includes(f);
 
   buttons.forEach((btn) => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     let shown = 0;
-    items.forEach((el) => {
-      const match = f === 'all' || el.dataset.tags.split(' ').includes(f);
-      el.hidden = !match;
-      if (match) { shown += 1; el.classList.add('is-in'); }
+    cases.forEach((el) => {
+      const ok = matches(el, f);
+      el.hidden = !ok;
+      if (ok) { shown += 1; el.classList.add('is-in'); }
     });
-    if (pair) {
-      const visible = $$('[data-tags]', pair).filter((el) => !el.hidden).length;
-      pair.hidden = visible === 0;
-      pair.classList.toggle('is-single', visible === 1);
-    }
-    empty.hidden = indexRows.some((r) => !r.hidden);
-    status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown${f === 'all' ? '' : ` for ${btn.textContent}`}.`;
+    let oss = 0;
+    ossRows.forEach((el) => { el.hidden = !matches(el, f); if (!el.hidden) oss += 1; });
+    empty.hidden = oss > 0;
+    const label = btn.textContent.trim();
+    status.textContent = `${shown} project${shown === 1 ? '' : 's'} and ${oss} contribution${oss === 1 ? '' : 's'} shown${f === 'all' ? '' : ` for ${label}`}.`;
   }));
 }
 
 /* ---------------------------------------------------------------------------
-   Command menu (Ctrl/⌘+K or "/")
+   Search menu (Ctrl/⌘+K or "/")
 --------------------------------------------------------------------------- */
 const COMMANDS = [
-  ['Sections', 'Selected work', '#work'],
-  ['Sections', 'System map', '#system'],
+  ['Sections', 'Selected projects', '#work'],
+  ['Sections', 'Open source', '#oss'],
   ['Sections', 'How I work', '#about'],
-  ['Sections', 'Capabilities', '#stack'],
+  ['Sections', 'Skills', '#stack'],
   ['Sections', 'Experience & leadership', '#path'],
   ['Sections', 'Writing', '#writing'],
   ['Sections', 'Contact', '#contact'],
@@ -243,7 +117,6 @@ const COMMANDS = [
   ['Projects', 'Stereo road anomaly detection', '#project-stereo'],
   ['Projects', 'Kisan Mitra', '#project-kisan'],
   ['Projects', 'CryptoPulse', '#project-cryptopulse'],
-  ['Projects', 'Open-source contributions', '#oss'],
   ['Elsewhere', 'GitHub', 'https://github.com/MdIbuA'],
   ['Elsewhere', 'LinkedIn', 'https://www.linkedin.com/in/mohamedibrahimbinabdullah'],
   ['Elsewhere', 'AWS Builder Center', 'https://builder.aws.com/community/@abufawaz'],
@@ -253,6 +126,7 @@ const COMMANDS = [
   ['Elsewhere', 'HackerRank', 'https://www.hackerrank.com/profile/ibrahimdev'],
   ['Elsewhere', 'Blog', 'https://ibrahimabdullah-dev.blogspot.com/'],
   ['Actions', 'Email Ibu', 'mailto:ibrahimanees.work@gmail.com'],
+  ['Actions', 'Toggle light / dark theme', 'theme:toggle'],
 ];
 
 function initCommandMenu() {
@@ -267,9 +141,10 @@ function initCommandMenu() {
   let active = 0;
   let opener = null;
 
-  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const isMac = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
   $$('[data-cmd-kbd]').forEach((k) => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
 
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const render = () => {
     const q = input.value.trim().toLowerCase();
     results = COMMANDS.filter(([g, label]) => !q || `${g} ${label}`.toLowerCase().includes(q));
@@ -284,11 +159,10 @@ function initCommandMenu() {
     results.forEach(([g, label, href], i) => {
       if (g !== group) {
         group = g;
-        html += `<li class="cmd__group" role="presentation">${g}</li>`;
+        html += `<li class="cmd__group" role="presentation">${esc(g)}</li>`;
       }
-      const ext = href.startsWith('http') ? 'opens new tab' : href.startsWith('mailto') ? 'email' : '';
-      html += `<li class="cmd__item" role="option" id="cmd-opt-${i}" data-i="${i}" aria-selected="${i === active}">
-        <span>${label}</span><small>${ext}</small></li>`;
+      const hint = href.startsWith('http') ? 'opens new tab' : href.startsWith('mailto') ? 'email' : '';
+      html += `<li class="cmd__item" role="option" id="cmd-opt-${i}" data-i="${i}" aria-selected="${i === active}"><span>${esc(label)}</span><small>${hint}</small></li>`;
     });
     list.innerHTML = html;
     input.setAttribute('aria-activedescendant', `cmd-opt-${active}`);
@@ -310,9 +184,12 @@ function initCommandMenu() {
     if (!item) return;
     const [, , href] = item;
     close();
-    if (href.startsWith('#')) {
+    if (href === 'theme:toggle') {
+      $('[data-theme-toggle]')?.click();
+    } else if (href.startsWith('#')) {
       const target = $(href);
       history.pushState(null, '', href);
+      target?.classList.add('is-in');
       target?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       target?.setAttribute('tabindex', '-1');
       target?.focus({ preventScroll: true });
@@ -346,11 +223,12 @@ function initCommandMenu() {
 
   $$('[data-cmd-open]').forEach((b) => b.addEventListener('click', open));
   document.addEventListener('keydown', (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    const el = document.activeElement;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName) || el?.isContentEditable;
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       dialog.open ? close() : open();
-    } else if (e.key === '/' && !typing && !dialog.open) {
+    } else if (e.key === '/' && !typing && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       open();
     }
@@ -358,52 +236,11 @@ function initCommandMenu() {
 }
 
 /* ---------------------------------------------------------------------------
-   Header: mobile menu, scrolled state, current section
---------------------------------------------------------------------------- */
-function initHeader() {
-  const header = $('[data-header]');
-  const toggle = $('[data-menu-toggle]');
-  const list = $('#site-nav-list');
-
-  const setMenu = (open) => {
-    toggle.setAttribute('aria-expanded', String(open));
-    list.classList.toggle('is-open', open);
-  };
-  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-  list?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
-  });
-  window.matchMedia('(min-width: 52.01em)').addEventListener('change', () => setMenu(false));
-
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  const links = $$('a[href^="#"]', list);
-  const sections = links.map((a) => $(a.getAttribute('href'))).filter(Boolean);
-  if (!('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach((a) => {
-        if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  sections.forEach((s) => io.observe(s));
-}
-
-/* ---------------------------------------------------------------------------
-   Reveal on scroll, copy email, footer year
+   Reveal on scroll. Content is only hidden once we know we can reveal it.
 --------------------------------------------------------------------------- */
 function initReveal() {
-  const els = $$('.reveal');
-  if (!('IntersectionObserver' in window) || reduceMotion.matches) {
-    els.forEach((el) => el.classList.add('is-in'));
-    return;
-  }
+  if (!('IntersectionObserver' in window) || reduceMotion.matches) return;
+  const els = $$('.case, .oss__item, .about__grid, .principles li, .skill-card, .timeline li, .post');
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -411,10 +248,18 @@ function initReveal() {
         io.unobserve(entry.target);
       }
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  els.forEach((el) => io.observe(el));
-  // A deep link straight into a case study should not land on invisible content.
-  if (location.hash) $(location.hash)?.closest('.reveal')?.classList.add('is-in');
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+  els.forEach((el) => {
+    el.classList.add('reveal');
+    // Anything already on screen, or targeted by a deep link, shows at once.
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight) el.classList.add('is-in');
+    io.observe(el);
+  });
+  if (location.hash) {
+    try { $(location.hash)?.closest('.reveal, .section')?.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in')); } catch { /* bad selector */ }
+  }
+  root.classList.add('anim');
 }
 
 function initCopy() {
@@ -430,157 +275,9 @@ function initCopy() {
   }));
 }
 
-/* ---------------------------------------------------------------------------
-   Signature motion 1 — data packets. Lime signals travel the map's edges,
-   replaying the real project flows above; a node pings when one arrives.
-   Off for reduced motion, paused off-screen, in background tabs and while
-   the visitor is exploring a selection.
---------------------------------------------------------------------------- */
-function initPackets() {
-  const map = $('[data-sysmap]');
-  const canvas = $('.sysmap__canvas', map || document);
-  if (!map || !canvas || reduceMotion.matches) return;
-
-  const layer = document.createElement('div');
-  layer.className = 'sysmap__packets';
-  layer.setAttribute('aria-hidden', 'true');
-  canvas.insertBefore(layer, $('.sysmap__nodes', canvas));
-
-  const pos = Object.fromEntries($$('[data-node]', map).map((b) => [b.dataset.node, b]));
-  const point = (id) => ({ x: parseFloat(pos[id].style.getPropertyValue('--x')), y: parseFloat(pos[id].style.getPropertyValue('--y')) });
-  const hasEdge = (a, b) => EDGES.some((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
-
-  // Each flow becomes a list of hops that follow real edges.
-  const routes = Object.values(FLOWS).map((f) => {
-    const ids = f.steps.map(([n]) => n).filter((n, i, arr) => n !== arr[i - 1]);
-    const hops = [];
-    ids.forEach((n, i) => {
-      for (let j = i - 1; j >= 0; j -= 1) {
-        if (hasEdge(ids[j], n)) { hops.push([ids[j], n]); break; }
-      }
-    });
-    return hops;
-  });
-
-  let visible = false;
-  let running = false;
-  const paused = () => !visible || document.hidden || map.classList.contains('has-selection');
-  const wait = (ms) => new Promise((r) => window.setTimeout(r, ms));
-
-  const travel = (a, b, { dur = 620, trail = true } = {}) => new Promise((resolve) => {
-    const dot = document.createElement('span');
-    dot.className = trail ? 'packet' : 'packet packet--ambient';
-    layer.appendChild(dot);
-    const p0 = point(a);
-    const p1 = point(b);
-    const t0 = performance.now();
-    const frame = (now) => {
-      const t = Math.min((now - t0) / dur, 1);
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      dot.style.left = `${p0.x + (p1.x - p0.x) * e}%`;
-      dot.style.top = `${p0.y + (p1.y - p0.y) * e}%`;
-      if (t < 1) { requestAnimationFrame(frame); return; }
-      dot.remove();
-      if (trail) {
-        pos[b].classList.remove('is-ping');
-        void pos[b].offsetWidth; // restart the ping animation
-        pos[b].classList.add('is-ping');
-      }
-      resolve();
-    };
-    requestAnimationFrame(frame);
-  });
-
-  const loop = async () => {
-    if (running) return;
-    running = true;
-    let r = Math.floor(Math.random() * routes.length);
-    while (!paused()) {
-      for (const [a, b] of routes[r]) {
-        if (paused()) break;
-        // A faint companion packet on a random edge keeps the system feeling alive.
-        if (Math.random() < 0.45) {
-          const e = EDGES[Math.floor(Math.random() * EDGES.length)];
-          travel(e.a, e.b, { dur: 1100, trail: false });
-        }
-        await travel(a, b);
-        await wait(140);
-      }
-      r = (r + 1) % routes.length;
-      await wait(1100);
-    }
-    running = false;
-  };
-
-  $$('[data-node]', map).forEach((b) => b.addEventListener('animationend', () => b.classList.remove('is-ping')));
-
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (!paused()) loop();
-  }, { threshold: 0.2 }).observe(map);
-  document.addEventListener('visibilitychange', () => { if (!paused()) loop(); });
-  // Resume a moment after the visitor clears their selection.
-  new MutationObserver(() => { if (!paused()) window.setTimeout(loop, 600); })
-    .observe(map, { attributes: true, attributeFilter: ['class'] });
-}
-
-/* ---------------------------------------------------------------------------
-   Signature motion 2 — the headline boots: each line resolves from noise
-   into its words, left to right. The accessible name never changes.
---------------------------------------------------------------------------- */
-function initDecode() {
-  const title = $('.hero__title');
-  if (!title || reduceMotion.matches) return;
-  title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
-  const GLYPHS = 'ABCDEFGHKLMNOPRSTUVXYZ01#/<>';
-
-  // Each character gets a slot locked to its final width, so the noise never
-  // moves anything else on the page (no layout shift).
-  const lines = $$('.hero__line', title).map((line) => {
-    const node = [...line.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
-    if (!node) return null;
-    line.setAttribute('aria-hidden', 'true');
-    const frag = document.createDocumentFragment();
-    const slots = [...node.textContent].map((ch) => {
-      const span = document.createElement('span');
-      span.className = 'decode-slot';
-      span.textContent = ch;
-      frag.appendChild(span);
-      return { span, ch };
-    });
-    node.replaceWith(frag);
-    return slots;
-  }).filter(Boolean);
-
-  document.fonts.ready.then(() => {
-    lines.flat().forEach((s) => { s.span.style.width = `${s.span.getBoundingClientRect().width}px`; });
-    lines.forEach((slots, li) => {
-      const begin = performance.now() + 80 + li * 170;
-      const dur = 650 + slots.length * 35;
-      const frame = (now) => {
-        const t = Math.max(0, (now - begin) / dur);
-        const settled = Math.floor(t * slots.length);
-        slots.forEach(({ span, ch }, i) => {
-          span.textContent = i < settled || ch === ' ' ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        });
-        if (t < 1) { requestAnimationFrame(frame); return; }
-        // Settled: fold the slots back into one text node to restore kerning.
-        slots[0].span.before(document.createTextNode(slots.map((x) => x.ch).join('')));
-        slots.forEach(({ span }) => span.remove());
-      };
-      requestAnimationFrame(frame);
-    });
-  });
-}
-
-initHeader();
-initSystemMap();
-initFilters();
-initCommandMenu();
-initReveal();
-initCopy();
-initDecode();
-initPackets();
+// Each feature is isolated so one failure cannot take the others down.
+[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy].forEach((fn) => {
+  try { fn(); } catch (err) { console.error(`[portfolio] ${fn.name} failed`, err); }
+});
 $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
-window.__ibuReady = true;
-requestAnimationFrame(() => document.documentElement.classList.add('is-ready'));
+root.classList.add('is-ready');

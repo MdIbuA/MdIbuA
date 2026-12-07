@@ -5,20 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Not found — Ibu</title>
   <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/MdIbuA/assets/img/favicon.svg" type="image/svg+xml">
   <style>
-    :root { color-scheme: dark; }
+    :root { --bg: #f4efe4; --ink: #1b1813; --muted: #5a5347; --accent: #b4380f; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #15130f; --ink: #f1ebdf; --muted: #b9b0a0; --accent: #ff8f62; } }
     body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 1.5rem;
-           background: #0b0c0b; color: #ecefe8; font: 1.05rem/1.6 system-ui, sans-serif; }
-    h1 { margin: 0; font-size: clamp(3rem, 14vw, 8rem); line-height: .9; letter-spacing: -.04em; }
-    span { color: #c8f53a; }
-    p { margin: 0; color: #a3aa9f; }
-    a { color: #c8f53a; }
+           background: var(--bg); color: var(--ink); font: 1.05rem/1.6 system-ui, sans-serif; }
+    h1 { margin: 0; font: italic 500 clamp(4rem, 18vw, 9rem)/.9 Georgia, serif; letter-spacing: -.04em; }
+    h1 span { color: var(--accent); }
+    p { margin: 0; color: var(--muted); }
+    a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .25em; }
   </style>
 </head>
 <body>
-  <h1>404<span>/</span></h1>
-  <p>This route isn’t wired to anything.</p>
-  <p><a href="/MdIbuA/">Back to the playground</a></p>
+  <h1>404<span>.</span></h1>
+  <p>This page doesn’t exist, or it moved.</p>
+  <p><a href="/MdIbuA/">Back to the portfolio</a></p>
 </body>
 </html>
