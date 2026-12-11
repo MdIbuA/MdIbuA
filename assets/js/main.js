@@ -113,6 +113,7 @@ const COMMANDS = [
   ['Sections', 'Experience & leadership', '#path'],
   ['Sections', 'Writing', '#writing'],
   ['Sections', 'Contact', '#contact'],
+  ['Projects', 'How far is help? (reach-map)', '#project-reachmap'],
   ['Projects', 'Tripwire', '#project-tripwire'],
   ['Projects', 'Stereo road anomaly detection', '#project-stereo'],
   ['Projects', 'Kisan Mitra', '#project-kisan'],
@@ -126,7 +127,7 @@ const COMMANDS = [
   ['Elsewhere', 'HackerRank', 'https://www.hackerrank.com/profile/ibrahimdev'],
   ['Elsewhere', 'Blog', 'https://ibrahimabdullah-dev.blogspot.com/'],
   ['Actions', 'Open resume (PDF)', 'assets/Mohamed-Ibrahim-Abdullah-Resume.pdf'],
-  ['Actions', 'Email Ibu', 'mailto:ibrahimanees.work@gmail.com'],
+  ['Actions', 'Email Ibu', 'mailto:ibrahimabdullah.dev@gmail.com'],
   ['Actions', 'Toggle light / dark theme', 'theme:toggle'],
 ];
 
