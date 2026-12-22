@@ -1,4 +1,4 @@
-name: Generate Snake Animation & Activity Graph
+name: Generate Snake, Activity Graph & Profile Artwork
 
 on:
   schedule:
@@ -21,10 +21,21 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: repo
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            assets/fonts
 
       - name: Generate activity graph
         run: python3 repo/.github/scripts/activity_graph.py MdIbuA dist/activity-graph.svg 31
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      # README hero and "year in numbers" artwork, light and dark. fontTools
+      # subsets the site's fonts into the SVGs.
+      - name: Generate profile artwork
+        run: |
+          pip install --quiet fonttools==4.60.1 brotli==1.1.0
+          python3 repo/.github/scripts/profile_art.py MdIbuA dist
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
