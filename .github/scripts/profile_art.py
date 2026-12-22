@@ -1,0 +1,401 @@
+"""Render the profile README artwork: a hero card and a "year in numbers" sheet.
+
+Both are drawn from public GitHub data in the portfolio's "Field notes" style
+(warm paper, ink, vermilion) and written in light and dark versions, which the
+README swaps with <picture> to follow the viewer's GitHub theme. Animation is
+pure CSS inside the SVG, and the finished frame is the resting state, so
+reduced-motion viewers and any renderer without animation see the full picture.
+
+The site's own fonts are subset to the glyphs each SVG uses and embedded, so
+the artwork renders in Fraunces/Geist without loading anything (GitHub serves
+README images through a proxy that blocks external requests). Without
+fontTools the SVGs fall back to system fonts.
+
+Usage:
+  GITHUB_TOKEN=... python profile_art.py <login> <out_dir>
+  python profile_art.py <login> <out_dir> --sample     # preview without a token
+"""
+
+import base64
+import datetime as dt
+import io
+import json
+import os
+import sys
+import urllib.request
+from xml.sax.saxutils import escape
+
+# Profile copy, kept in step with the portfolio hero (index.html).
+NAME = "Mohamed Ibrahim Abdullah"
+ROLE = "Software & AI engineer · Coimbatore, India"
+TAGLINE = "I build AI systems that hold up when things go wrong."
+
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fonts")
+
+QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    createdAt
+    followers { totalCount }
+    repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100,
+                 orderBy: {field: STARGAZERS, direction: DESC}) {
+      totalCount
+      nodes {
+        stargazerCount
+        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name } } }
+      }
+    }
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}
+"""
+
+# Tokens from assets/css/main.css. Language colours are a ramp from the same
+# palette rather than GitHub's language colours, which clash with the paper.
+THEMES = {
+    "light": {
+        "bg": "#f4efe4", "surface": "#fbf8f1", "ink": "#1b1813", "muted": "#5a5347",
+        "faint": "#6f675a", "line": "#1b181321", "line_strong": "#1b181352", "accent": "#b4380f",
+        "ramp": ["#b4380f", "#1b1813", "#2f6b4f", "#8a6d3b", "#6f675a", "#c9bda6"],
+    },
+    "dark": {
+        "bg": "#15130f", "surface": "#211e18", "ink": "#f1ebdf", "muted": "#b9b0a0",
+        "faint": "#a39a8a", "line": "#f1ebdf1f", "line_strong": "#f1ebdf4d", "accent": "#ff8f62",
+        "ramp": ["#ff8f62", "#f1ebdf", "#7fcfa4", "#d9b26f", "#a39a8a", "#5a5347"],
+    },
+}
+
+# CSS family -> (font file, pinned variation axes). Pinning makes each face a
+# small static font, which subsets far smaller than the variable original.
+FACES = {
+    "Display": ("fraunces.woff2", {"opsz": 144, "wght": 480}),
+    "DisplayItalic": ("fraunces-italic.woff2", {"opsz": 72, "wght": 380}),
+    "Sans": ("geist-latin.woff2", {"wght": 400}),
+    "Mono": ("geist-mono-latin.woff2", {"wght": 500}),
+}
+FALLBACK = {
+    "Display": "Georgia, 'Times New Roman', serif",
+    "DisplayItalic": "Georgia, 'Times New Roman', serif",
+    "Sans": "'Segoe UI', Helvetica, Arial, sans-serif",
+    "Mono": "ui-monospace, Menlo, Consolas, monospace",
+}
+
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+# ---------------------------------------------------------------- data
+
+def fetch(login, token):
+    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=body,
+        headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
+                 "User-Agent": "profile-art"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as res:
+        payload = json.load(res)
+    if payload.get("errors"):
+        raise SystemExit(f"GraphQL error: {payload['errors']}")
+    return payload["data"]["user"]
+
+
+def sample():
+    """Deterministic made-up data, only for previewing the layout locally."""
+    end = dt.date.today()
+    start = end - dt.timedelta(days=end.weekday() + 1 + 52 * 7)
+    days, seed = [], 7
+    for i in range((end - start).days + 1):
+        seed = (seed * 1103515245 + 12345) % 2**31
+        d = start + dt.timedelta(days=i)
+        busy = 1 + (i // 60) % 3
+        days.append({"date": d.isoformat(), "contributionCount": 0 if seed % 5 == 0 else seed % (4 * busy + 1)})
+    weeks = [{"contributionDays": days[i:i + 7]} for i in range(0, len(days), 7)]
+    langs = [("Python", 900), ("TypeScript", 420), ("JavaScript", 300), ("Jupyter Notebook", 260),
+             ("HTML", 120), ("CSS", 60), ("Dart", 40)]
+    return {
+        "createdAt": "2022-08-01T00:00:00Z",
+        "followers": {"totalCount": 42},
+        "repositories": {"totalCount": 24, "nodes": [
+            {"stargazerCount": 3, "languages": {"edges": [{"size": s, "node": {"name": n}} for n, s in langs]}}]},
+        "contributionsCollection": {"contributionCalendar": {
+            "totalContributions": sum(d["contributionCount"] for d in days), "weeks": weeks}},
+    }
+
+
+def summarise(user):
+    cal = user["contributionsCollection"]["contributionCalendar"]
+    days = [(dt.date.fromisoformat(d["date"]), d["contributionCount"])
+            for w in cal["weeks"] for d in w["contributionDays"]]
+    weekly = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in cal["weeks"]]
+
+    longest = run = 0
+    for _, c in days:
+        run = run + 1 if c else 0
+        longest = max(longest, run)
+    # The current streak may legitimately skip today if nothing has landed yet.
+    current = 0
+    for i, (_, c) in enumerate(reversed(days)):
+        if c:
+            current += 1
+        elif i:
+            break
+
+    # Last 12 calendar months, oldest first, ending with the current month.
+    today = days[-1][0]
+    months = []
+    for k in range(11, -1, -1):
+        y, m = divmod(today.year * 12 + today.month - 1 - k, 12)
+        months.append(((y, m + 1), 0))
+    totals = dict(months)
+    for d, c in days:
+        if (d.year, d.month) in totals:
+            totals[(d.year, d.month)] += c
+    months = [(key, totals[key]) for key, _ in months]
+
+    sizes = {}
+    repos = user["repositories"]["nodes"]
+    for r in repos:
+        for e in r["languages"]["edges"]:
+            sizes[e["node"]["name"]] = sizes.get(e["node"]["name"], 0) + e["size"]
+    ranked = sorted(sizes.items(), key=lambda kv: -kv[1])
+    total_size = sum(sizes.values()) or 1
+    langs = [(n, s / total_size) for n, s in ranked[:5]]
+    if len(ranked) > 5:
+        langs.append(("Other", sum(s for _, s in ranked[5:]) / total_size))
+
+    return {
+        "total": cal["totalContributions"],
+        "active": sum(1 for _, c in days if c),
+        "longest": longest,
+        "current": current,
+        "weekly": weekly,
+        "months": months,
+        "langs": langs,
+        "repos": user["repositories"]["totalCount"],
+        "stars": sum(r["stargazerCount"] for r in repos),
+        "followers": user["followers"]["totalCount"],
+        "since": user["createdAt"][:4],
+        "last_day": today,
+    }
+
+
+# ---------------------------------------------------------------- fonts
+
+def embedded_fonts(text_by_face):
+    """@font-face rules with each face subset to the glyphs it draws, or "" without fontTools."""
+    try:
+        from fontTools import subset
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
+    except ImportError:
+        print("fontTools not installed: using system fonts", file=sys.stderr)
+        return ""
+    rules = []
+    for face, text in text_by_face.items():
+        if not text:
+            continue
+        file, axes = FACES[face]
+        font = instancer.instantiateVariableFont(TTFont(os.path.join(FONT_DIR, file)), axes)
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["kern", "liga", "lnum", "tnum"]
+        opts.name_IDs = []
+        sub = subset.Subsetter(opts)
+        sub.populate(text=text + " ")
+        sub.subset(font)
+        buf = io.BytesIO()
+        font.flavor = "woff2"
+        font.save(buf)
+        data = base64.b64encode(buf.getvalue()).decode()
+        rules.append(f"@font-face{{font-family:'{face}';src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+    return "".join(rules)
+
+
+class Canvas:
+    """Collects SVG elements and the text each font face has to cover."""
+
+    def __init__(self):
+        self.parts = []
+        self.text = {face: "" for face in FACES}
+
+    def add(self, s):
+        self.parts.append(s)
+
+    def t(self, x, y, s, face, size, fill, anchor="start", extra="", cls=""):
+        self.text[face] += s
+        c = f' class="{cls}"' if cls else ""
+        self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="\'{face}\', {FALLBACK[face]}" '
+                 f'font-size="{size}" fill="{fill}" text-anchor="{anchor}"{c} {extra}>{escape(s)}</text>')
+
+
+def document(w, h, title, desc, canvas, theme, css):
+    fonts = embedded_fonts(canvas.text)
+    return "\n".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+        f'role="img" aria-labelledby="title desc">',
+        f'<title id="title">{escape(title)}</title>',
+        f'<desc id="desc">{escape(desc)}</desc>',
+        f"<style>{fonts}{css}"
+        "@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>",
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="14" fill="{theme["bg"]}" '
+        f'stroke="{theme["line_strong"]}"/>',
+        *canvas.parts,
+        "</svg>",
+    ])
+
+
+def fmt(n):
+    return f"{n:,}"
+
+
+# ---------------------------------------------------------------- hero
+
+HERO_CSS = (
+    ".bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}"
+    ".fig{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}"
+    ".rule{animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}"
+    "@keyframes grow{from{transform:scaleY(0)}}"
+    "@keyframes rise{from{opacity:0;transform:translateY(10px)}}"
+    "@keyframes draw{from{stroke-dashoffset:1100}}"
+)
+
+
+def hero(login, s, theme):
+    th, c = THEMES[theme], Canvas()
+    W, H = 1200, 420
+    c.t(56, 66, f"FIELD NOTES  ·  @{login.upper()}  ·  {MONTHS[s['last_day'].month - 1].upper()} "
+        f"{s['last_day'].year}", "Mono", 13, th["accent"], extra='letter-spacing="1.5"')
+    c.t(54, 136, NAME, "Display", 58, th["ink"], extra='letter-spacing="-1"')
+    c.t(56, 174, ROLE, "Sans", 19, th["muted"])
+    c.add(f'<line class="rule" x1="56" y1="200" x2="772" y2="200" stroke="{th["line_strong"]}" '
+          'stroke-dasharray="1100"/>')
+    c.t(56, 242, TAGLINE, "DisplayItalic", 27, th["ink"])
+
+    # Key figures, 2 x 2, on the right.
+    figs = [(fmt(s["total"]), "contributions"), (fmt(s["active"]), "active days"),
+            (f"{s['longest']}d", "longest streak"), (fmt(s["repos"]), "public repos")]
+    c.add(f'<line x1="828" y1="48" x2="828" y2="252" stroke="{th["line"]}"/>')
+    for i, (num, label) in enumerate(figs):
+        x, y = 862 + (i % 2) * 160, 108 + (i // 2) * 112
+        c.add(f'<g class="fig" style="animation-delay:{0.25 + i * 0.12:.2f}s">')
+        c.t(x, y, num, "Display", 44, th["accent"] if i == 0 else th["ink"],
+            extra='font-variant-numeric="tabular-nums lining-nums"')
+        c.t(x + 2, y + 26, label.upper(), "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+        c.add("</g>")
+
+    # The year as weekly bars, drawn in date order. Busiest week in the accent.
+    weekly = s["weekly"]
+    top = max(weekly) or 1
+    peak = weekly.index(top) if any(weekly) else -1
+    x0, x1, base, ph = 56, W - 56, 372, 78
+    step = (x1 - x0) / len(weekly)
+    c.add(f'<line x1="{x0}" y1="{base + 0.5}" x2="{x1}" y2="{base + 0.5}" stroke="{th["line_strong"]}"/>')
+    for i, v in enumerate(weekly):
+        h = max(2, ph * v / top) if v else 2
+        fill = th["accent"] if i == peak else th["ink"]
+        op = "1" if i == peak else ("0.78" if v else "0.18")
+        c.add(f'<rect class="bar" style="animation-delay:{0.4 + i * 0.018:.3f}s" x="{x0 + i * step + 1.5:.1f}" '
+              f'y="{base - h:.1f}" width="{step - 3:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}" '
+              f'fill-opacity="{op}"><title>Week {i + 1}: {v} contributions</title></rect>')
+    c.t(x0, base + 26, "LAST 12 MONTHS, WEEK BY WEEK", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+    if peak >= 0:
+        c.t(x1, base + 26, f"BUSIEST WEEK: {top}", "Mono", 11, th["accent"], anchor="end",
+            extra='letter-spacing="1.2"')
+
+    desc = (f"{ROLE}. {TAGLINE} In the last 12 months: {fmt(s['total'])} contributions on "
+            f"{fmt(s['active'])} active days, a longest streak of {s['longest']} days, and "
+            f"{fmt(s['repos'])} public repositories. The busiest week had {top} contributions.")
+    return document(W, H, NAME, desc, c, th, HERO_CSS)
+
+
+# ---------------------------------------------------------------- year sheet
+
+def year(login, s, theme):
+    th, c = THEMES[theme], Canvas()
+    W, H = 1200, 400
+
+    # Contributions by month, with the average.
+    c.t(56, 64, "Contributions by month", "Display", 28, th["ink"])
+    (fy, fm), (ly, lm) = s["months"][0][0], s["months"][-1][0]
+    c.t(56, 90, f"{MONTHS[fm - 1]} {fy} – {MONTHS[lm - 1]} {ly}, MONTH TO DATE".upper(), "Mono", 11,
+        th["faint"], extra='letter-spacing="1.2"')
+    vals = [v for _, v in s["months"]]
+    top = max(vals) or 1
+    avg = sum(vals) / len(vals)
+    x0, x1, base, ph = 56, 720, 330, 190
+    step = (x1 - x0) / len(vals)
+    c.add(f'<line x1="{x0}" y1="{base + 0.5}" x2="{x1}" y2="{base + 0.5}" stroke="{th["line_strong"]}"/>')
+    for i, ((y_, m), v) in enumerate(s["months"]):
+        h = ph * v / top
+        x = x0 + i * step
+        c.add(f'<rect class="bar" style="animation-delay:{0.15 + i * 0.05:.2f}s" x="{x + 8:.1f}" '
+              f'y="{base - h:.1f}" width="{step - 16:.1f}" height="{max(h, 1):.1f}" rx="2" '
+              f'fill="{th["ink"]}" fill-opacity="{0.85 if v >= avg else 0.4}">'
+              f'<title>{MONTHS[m - 1]} {y_}: {v} contributions</title></rect>')
+        c.t(x + step / 2, base - h - 8, fmt(v), "Mono", 11, th["muted"], anchor="middle")
+        c.t(x + step / 2, base + 22, MONTHS[m - 1].upper(), "Mono", 11, th["faint"], anchor="middle")
+    ay = base - ph * avg / top
+    c.add(f'<line class="rule" x1="{x0}" y1="{ay:.1f}" x2="{x1}" y2="{ay:.1f}" stroke="{th["accent"]}" '
+          'stroke-width="1.5" stroke-dasharray="6 5"/>')
+    c.t(x1 + 8, ay + 4, f"avg {avg:.0f}", "Mono", 11, th["accent"])
+
+    # Languages across public, non-fork repositories, by code size.
+    lx, lw = 820, 324
+    c.add(f'<line x1="784" y1="48" x2="784" y2="352" stroke="{th["line"]}"/>')
+    c.t(lx, 64, "Languages", "Display", 28, th["ink"])
+    c.t(lx, 90, "SHARE OF CODE IN PUBLIC REPOS", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+    x = lx
+    for i, (name, share) in enumerate(s["langs"]):
+        w = lw * share
+        c.add(f'<rect class="bar" style="animation-delay:{0.3 + i * 0.08:.2f}s;transform-origin:0 50%" '
+              f'x="{x:.1f}" y="112" width="{max(w - 2, 1):.1f}" height="14" fill="{th["ramp"][i]}">'
+              f'<title>{escape(name)}: {share:.0%}</title></rect>')
+        x += w
+    for i, (name, share) in enumerate(s["langs"]):
+        y = 164 + i * 30
+        c.add(f'<rect x="{lx}" y="{y - 10}" width="10" height="10" rx="2" fill="{th["ramp"][i]}"/>')
+        c.t(lx + 20, y, name, "Sans", 15, th["ink"])
+        c.t(lx + lw, y, f"{share:.0%}", "Mono", 13, th["muted"], anchor="end")
+
+    c.t(56, 376, f"STARS {fmt(s['stars'])}  ·  FOLLOWERS {fmt(s['followers'])}  ·  CURRENT STREAK "
+        f"{s['current']}D  ·  ON GITHUB SINCE {s['since']}", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+    c.t(W - 56, 376, f"UPDATED {s['last_day']:%d %b %Y}".upper(), "Mono", 11, th["faint"], anchor="end",
+        extra='letter-spacing="1.2"')
+
+    busiest = max(s["months"], key=lambda kv: kv[1])
+    desc = (f"Contributions per month over the last 12 months, averaging {avg:.0f}; the busiest month was "
+            f"{MONTHS[busiest[0][1] - 1]} {busiest[0][0]} with {busiest[1]}. Languages by share of code: "
+            + ", ".join(f"{n} {p:.0%}" for n, p in s["langs"]) + ".")
+    return document(W, H, f"{login}'s year in numbers", desc, c, th, HERO_CSS)
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    login, out = args[0], args[1]
+    if "--sample" in sys.argv:
+        user = sample()
+    else:
+        token = os.environ.get("GITHUB_TOKEN")
+        if not token:
+            raise SystemExit("GITHUB_TOKEN is required (or pass --sample)")
+        user = fetch(login, token)
+    s = summarise(user)
+    os.makedirs(out, exist_ok=True)
+    for theme in THEMES:
+        for name, render in (("profile-hero", hero), ("profile-year", year)):
+            path = os.path.join(out, f"{name}-{theme}.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(render(login, s, theme))
+            print(f"Wrote {path} ({os.path.getsize(path) // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()
