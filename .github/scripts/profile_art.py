@@ -105,6 +105,29 @@ def fetch(login, token):
     return payload["data"]["user"]
 
 
+PR_QUERY = """
+query($q: String!) { search(query: $q, type: ISSUE, first: 1) { issueCount } }
+"""
+
+
+def merged_upstream_prs(login, token):
+    """Merged pull requests to repositories the user doesn't own, or None if the search fails."""
+    body = json.dumps({"query": PR_QUERY,
+                       "variables": {"q": f"author:{login} is:pr is:merged -user:{login}"}}).encode()
+    req = urllib.request.Request(
+        "https://api.github.com/graphql", data=body,
+        headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
+                 "User-Agent": "profile-art"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            payload = json.load(res)
+        return payload["data"]["search"]["issueCount"]
+    except Exception as e:  # noqa: BLE001 - the figure is optional
+        print(f"Merged PR search failed, showing the streak instead: {e}", file=sys.stderr)
+        return None
+
+
 def sample():
     """Deterministic made-up data, only for previewing the layout locally."""
     end = dt.date.today()
@@ -120,6 +143,7 @@ def sample():
              ("HTML", 120), ("CSS", 60), ("Dart", 40)]
     return {
         "createdAt": "2022-08-01T00:00:00Z",
+        "mergedUpstream": 3,
         "followers": {"totalCount": 42},
         "repositories": {"totalCount": 24, "nodes": [
             {"stargazerCount": 3, "languages": {"edges": [{"size": s, "node": {"name": n}} for n, s in langs]}}]},
@@ -181,6 +205,8 @@ def summarise(user):
         "stars": sum(r["stargazerCount"] for r in repos),
         "followers": user["followers"]["totalCount"],
         "since": user["createdAt"][:4],
+        "upstream": user.get("mergedUpstream"),
+        "days": days,
         "last_day": today,
     }
 
@@ -301,7 +327,7 @@ def seal(c, th, cx, cy):
 
 def hero(login, s, theme):
     th, c = THEMES[theme], Canvas()
-    W, H = 1200, 540
+    W, H = 1200, 676
     paper(c, th, W, H)
     seal(c, th, 1060, 128)
 
@@ -344,6 +370,7 @@ def hero(login, s, theme):
 
     # Key figures as a band of four.
     figs = [(fmt(s["total"]), "contributions, 12 mo"), (fmt(s["active"]), "active days"),
+            (fmt(s["upstream"]), "merged PRs upstream") if s["upstream"] else
             (f"{s['longest']}d", "longest streak"), (fmt(s["repos"]), "public repos")]
     c.add(f'<line class="rule" x1="56" y1="334" x2="{W - 56}" y2="334" stroke="{th["line_strong"]}" '
           'stroke-dasharray="1100"/>')
@@ -358,34 +385,55 @@ def hero(login, s, theme):
         c.t(x + 2, 414, label.upper(), "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
         c.add("</g>")
 
-    # The year as weekly bars, drawn in date order. Busiest week in the accent,
-    # and a pulse on the current week.
-    weekly = s["weekly"]
-    top = max(weekly) or 1
-    peak = weekly.index(top) if any(weekly) else -1
-    x0, x1, base, ph = 56, W - 56, 494, 50
-    step = (x1 - x0) / len(weekly)
-    c.add(f'<line x1="{x0}" y1="{base + 0.5}" x2="{x1}" y2="{base + 0.5}" stroke="{th["line_strong"]}"/>')
-    for i, v in enumerate(weekly):
-        h = max(2, ph * v / top) if v else 2
-        fill = th["accent"] if i == peak else th["ink"]
-        op = "1" if i == peak else (f"{0.35 + 0.5 * v / top:.2f}" if v else "0.15")
-        c.add(f'<rect class="bar" style="animation-delay:{0.8 + i * 0.018:.3f}s" x="{x0 + i * step + 1.5:.1f}" '
-              f'y="{base - h:.1f}" width="{step - 3:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}" '
-              f'fill-opacity="{op}"><title>Week {i + 1}: {v} contributions</title></rect>')
-    nx = x0 + (len(weekly) - 0.5) * step
-    ny = base - (max(2, ph * weekly[-1] / top) if weekly[-1] else 2) - 9
-    c.add(f'<circle class="pulse" cx="{nx:.1f}" cy="{ny:.1f}" r="4" fill="{th["accent"]}"/>'
-          f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="4" fill="{th["accent"]}"/>')
-    c.t(x0, base + 24, "LAST 12 MONTHS, WEEK BY WEEK", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
-    if peak >= 0:
-        c.t(x1, base + 24, f"BUSIEST WEEK: {top}  ·  ● THIS WEEK: {weekly[-1]}", "Mono", 11, th["accent"],
-            anchor="end", extra='letter-spacing="1.2"')
+    # The year as a contribution calendar, one column per week. Levels are
+    # quartiles of the active days, as on GitHub's own graph, so a sparse year
+    # still reads without stretching any numbers. Today pulses.
+    days = s["days"]
+    active = sorted(c_ for _, c_ in days if c_)
+    cuts = [active[int(len(active) * q)] for q in (0.25, 0.5, 0.75)] if active else []
+
+    def level(n):
+        return 0 if not n else 1 + sum(n > k for k in cuts)
+
+    cell, gap = 16, 4
+    pitch = cell + gap
+    weeks = (len(days) + days[0][0].isoweekday() % 7 + 6) // 7
+    x0 = 56 + (W - 112 - (weeks * pitch - gap)) / 2
+    y0 = 494
+    c.t(56, 454, "THE LAST 12 MONTHS, DAY BY DAY", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+    ops = ["1", "0.32", "0.55", "0.78", "1"]
+    offset = days[0][0].isoweekday() % 7          # rows run Sunday to Saturday, like GitHub
+    last_month = None
+    for i, (d, n) in enumerate(days):
+        col, row = divmod(i + offset, 7)
+        x, y = x0 + col * pitch, y0 + row * pitch
+        if d.day <= 7 and row == 0 and d.month != last_month:
+            last_month = d.month
+            c.t(x, y0 - 8, MONTHS[d.month - 1].upper(), "Mono", 10, th["faint"], extra='letter-spacing="1"')
+        lv = level(n)
+        fill = th["accent"] if lv else th["line"]
+        c.add(f'<rect class="fig" style="animation-delay:{0.8 + col * 0.02:.2f}s" x="{x:.1f}" y="{y}" '
+              f'width="{cell}" height="{cell}" rx="3.5" fill="{fill}" fill-opacity="{ops[lv]}">'
+              f'<title>{d:%d %b %Y}: {n} contributions</title></rect>')
+    tx, ty = x0 + ((len(days) - 1 + offset) // 7) * pitch + cell / 2, y0 + ((len(days) - 1 + offset) % 7) * pitch + cell / 2
+    c.add(f'<circle class="pulse" cx="{tx:.1f}" cy="{ty:.1f}" r="5" fill="{th["accent"]}"/>')
+    # Legend.
+    lx = W - 56 - 5 * 18 - 80
+    ly = y0 + 7 * pitch + 14
+    c.t(lx - 8, ly + 10, "LESS", "Mono", 10, th["faint"], anchor="end", extra='letter-spacing="1"')
+    for k in range(5):
+        c.add(f'<rect x="{lx + k * 18}" y="{ly}" width="13" height="13" rx="3" '
+              f'fill="{th["accent"] if k else th["line"]}" fill-opacity="{ops[k]}"/>')
+    c.t(lx + 5 * 18 + 4, ly + 10, "MORE", "Mono", 10, th["faint"], extra='letter-spacing="1"')
+    best = max(days, key=lambda dn: dn[1])
+    c.t(56, ly + 10, f"BUSIEST DAY: {best[1]} ON {best[0]:%d %b %Y}".upper(), "Mono", 10, th["accent"],
+        extra='letter-spacing="1"')
+    top = best[1]
 
     desc = (f"{ROLE}. {TAGLINE} Focus: {', '.join(f.lower() for f in FOCUS)}. In the last 12 months: "
             f"{fmt(s['total'])} contributions on {fmt(s['active'])} active days, a longest streak of "
-            f"{s['longest']} days, and {fmt(s['repos'])} public repositories. The busiest week had {top} "
-            "contributions.")
+            f"{s['longest']} days, {fmt(s['upstream'] or 0)} merged pull requests to other projects, and "
+            f"{fmt(s['repos'])} public repositories. The busiest day had {top} contributions.")
     return document(W, H, NAME, desc, c, th, HERO_CSS)
 
 
@@ -415,7 +463,8 @@ def year(login, s, theme):
               f'fill="{th["accent"] if v == top else th["ink"]}" '
               f'fill-opacity="{1 if v == top else 0.85 if v >= avg else 0.4}">'
               f'<title>{MONTHS[m - 1]} {y_}: {v} contributions</title></rect>')
-        c.t(x + step / 2, base - h - 8, fmt(v), "Mono", 11, th["muted"], anchor="middle")
+        c.t(x + step / 2, base - h - 8, fmt(v), "Mono", 11, th["muted"], anchor="middle",
+            extra=f'stroke="{th["bg"]}" stroke-width="4" paint-order="stroke"')
         c.t(x + step / 2, base + 22, MONTHS[m - 1].upper(), "Mono", 11, th["faint"], anchor="middle")
     ay = base - ph * avg / top
     c.add(f'<line class="rule" x1="{x0}" y1="{ay:.1f}" x2="{x1}" y2="{ay:.1f}" stroke="{th["accent"]}" '
@@ -464,6 +513,7 @@ def main():
         if not token:
             raise SystemExit("GITHUB_TOKEN is required (or pass --sample)")
         user = fetch(login, token)
+        user["mergedUpstream"] = merged_upstream_prs(login, token)
     s = summarise(user)
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:

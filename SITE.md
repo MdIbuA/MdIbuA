@@ -33,8 +33,6 @@ Then open the printed URL. Opening `index.html` straight from disk also works, a
 GitHub Pages is already wired up: `.github/workflows/static.yml` publishes the repo root on every push to `main`.
 Under **Settings → Pages**, the source must be set to **GitHub Actions**.
 
-Note: `profile-3d.yml` commits to `main` every day, so the site also redeploys daily. That's harmless.
-
 Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSON-LD block in `index.html`, plus `robots.txt` and `sitemap.xml`.
 
 ## Editing content

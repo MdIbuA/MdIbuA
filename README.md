@@ -2,7 +2,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" />
-  <img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" width="100%" alt="Mohamed Ibrahim Abdullah, software and AI engineer: I build AI systems that hold up when things go wrong. Focus: agent guardrails, computer vision, voice AI and cloud. Includes my contribution count, active days, longest streak and public repositories for the last 12 months, with a week-by-week bar chart." />
+  <img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" width="100%" alt="Mohamed Ibrahim Abdullah, software and AI engineer: I build AI systems that hold up when things go wrong. Focus: agent guardrails, computer vision, voice AI and cloud. Includes my contributions, active days, merged pull requests to other projects and public repositories, with a day-by-day contribution calendar for the last 12 months." />
 </picture>
 
 ### Hi, I'm Mohamed Ibrahim, "Ibu" 👋
@@ -25,9 +25,16 @@ I'm an IT engineering student who wires models, APIs, data pipelines and the clo
 | 🌾 [**Kisan Mitra**](https://github.com/MdIbuA/murf-livekit-starter) | Real-time Tamil and English voice assistant for farmers with live mandi prices, weather and a crop-doctor agent (LiveKit, Deepgram, Murf, Gemini). |
 | 📈 [**CryptoPulse**](https://github.com/MdIbuA/CryptoPulse) | Full-stack crypto forecasting platform with LSTM and Gradient Boosting models (Infosys Springboard internship). |
 
+## 🧩 Open source
+
+Merged upstream into projects other people depend on:
+
+- **[NetworkX](https://github.com/networkx/networkx)**: handle hidden edges when weight functions return `None` ([#9092](https://github.com/networkx/networkx/pull/9092))
+- **[AWS Strands Agents SDK](https://github.com/strands-agents/harness-sdk)**: preserve A2A audio MIME types across round trips ([#6163](https://github.com/strands-agents/harness-sdk/pull/6163))
+- **[AWS Strands Agents SDK](https://github.com/strands-agents/harness-sdk)**: report tool usage for streamed calls that finish with a stop reason ([#6049](https://github.com/strands-agents/harness-sdk/pull/6049))
+
 ## ✨ Beyond the code
 
-- 🧩 **Open source:** 2 merged PRs to the AWS Strands Agents SDK ([#6049](https://github.com/strands-agents/harness-sdk/pull/6049), [#6163](https://github.com/strands-agents/harness-sdk/pull/6163))
 - 🎓 **Workshops organised:** IBM Qiskit Fall Fest (quantum algorithms), Edge AI-based embedded systems
 - 🎯 **Community:** led student interest groups and mentored 100+ students into emerging tech
 
