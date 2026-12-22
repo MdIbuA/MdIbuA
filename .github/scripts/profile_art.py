@@ -27,7 +27,7 @@ from xml.sax.saxutils import escape
 
 # Profile copy, kept in step with the portfolio hero (index.html).
 NAME = "Mohamed Ibrahim Abdullah"
-ROLE = "Software & AI engineer · Coimbatore, India"
+ROLE = "Software & AI engineer"
 TAGLINE = "I build AI systems that hold up when things go wrong."
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fonts")

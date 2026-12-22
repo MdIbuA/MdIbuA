@@ -2,7 +2,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" />
-  <img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" width="100%" alt="Mohamed Ibrahim Abdullah, software and AI engineer in Coimbatore, India: I build AI systems that hold up when things go wrong. Focus: agent guardrails, computer vision, voice AI and cloud. Includes my contribution count, active days, longest streak and public repositories for the last 12 months, with a week-by-week bar chart." />
+  <img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/profile-hero-light.svg" width="100%" alt="Mohamed Ibrahim Abdullah, software and AI engineer: I build AI systems that hold up when things go wrong. Focus: agent guardrails, computer vision, voice AI and cloud. Includes my contribution count, active days, longest streak and public repositories for the last 12 months, with a week-by-week bar chart." />
 </picture>
 
 ### Hi, I'm Mohamed Ibrahim, "Ibu" 👋
