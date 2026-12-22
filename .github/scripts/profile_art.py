@@ -18,6 +18,7 @@ Usage:
 
 import base64
 import datetime as dt
+import functools
 import io
 import json
 import os
@@ -29,6 +30,28 @@ from xml.sax.saxutils import escape
 NAME = "Mohamed Ibrahim Abdullah"
 ROLE = "Software & AI engineer"
 TAGLINE = "I build AI systems that hold up when things go wrong."
+STATUS = "OPEN TO INTERNSHIPS 2026–27 · FULL-TIME JUNE 2027"
+
+# Featured work. The README links each card to its repository, so keep the two
+# in step. `headline` is the one thing to remember: (big text, what it means).
+PROJECTS = [
+    {"slug": "tripwire", "repo": "strands-tripwire", "title": "Tripwire", "kind": "AI SAFETY",
+     "headline": ("50% → 0%", "attack success, every benign task still completed"),
+     "text": "Prompt-injection guardrail for AI agents.",
+     "tags": ["STRANDS", "AMAZON BEDROCK"]},
+    {"slug": "stereo", "repo": "stereo-road-anomaly", "title": "Stereo Road Anomaly", "kind": "COMPUTER VISION",
+     "headline": ("2 views → 3D", "metric pothole detection from a stereo pair"),
+     "text": "Disparity, point cloud and a from-scratch RANSAC road plane.",
+     "tags": ["OPENCV", "SGBM", "RANSAC"]},
+    {"slug": "kisan", "repo": "murf-livekit-starter", "title": "Kisan Mitra", "kind": "VOICE AI",
+     "headline": ("Tamil + English", "real-time voice assistant for farmers"),
+     "text": "Live mandi prices, weather and a crop-doctor agent.",
+     "tags": ["LIVEKIT", "DEEPGRAM", "MURF", "GEMINI"]},
+    {"slug": "cryptopulse", "repo": "CryptoPulse", "title": "CryptoPulse", "kind": "FULL STACK + ML",
+     "headline": ("LSTM + GBM", "crypto price forecasting, end to end"),
+     "text": "Full-stack platform from my Infosys Springboard internship.",
+     "tags": ["LSTM", "GRADIENT BOOSTING"]},
+]
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "fonts")
 
@@ -59,12 +82,12 @@ query($login: String!) {
 # palette rather than GitHub's language colours, which clash with the paper.
 THEMES = {
     "light": {
-        "bg": "#f4efe4", "surface": "#fbf8f1", "ink": "#1b1813", "muted": "#5a5347",
+        "bg": "#f4efe4", "surface": "#fbf8f1", "good": "#2f6b4f", "ink": "#1b1813", "muted": "#5a5347",
         "faint": "#6f675a", "line": "#1b181321", "line_strong": "#1b181352", "accent": "#b4380f",
         "ramp": ["#b4380f", "#1b1813", "#2f6b4f", "#8a6d3b", "#6f675a", "#c9bda6"],
     },
     "dark": {
-        "bg": "#15130f", "surface": "#211e18", "ink": "#f1ebdf", "muted": "#b9b0a0",
+        "bg": "#15130f", "surface": "#211e18", "good": "#7fcfa4", "ink": "#f1ebdf", "muted": "#b9b0a0",
         "faint": "#a39a8a", "line": "#f1ebdf1f", "line_strong": "#f1ebdf4d", "accent": "#ff8f62",
         "ramp": ["#ff8f62", "#f1ebdf", "#7fcfa4", "#d9b26f", "#a39a8a", "#5a5347"],
     },
@@ -243,6 +266,26 @@ def embedded_fonts(text_by_face):
     return "".join(rules)
 
 
+@functools.lru_cache(maxsize=None)
+def advances(face):
+    """Glyph advance widths in ems, by character, or None without fontTools."""
+    try:
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
+    except ImportError:
+        return None
+    file, axes = FACES[face]
+    font = instancer.instantiateVariableFont(TTFont(os.path.join(FONT_DIR, file)), axes)
+    upm, hmtx = font["head"].unitsPerEm, font["hmtx"]
+    return {chr(code): hmtx[glyph][0] / upm for code, glyph in font.getBestCmap().items()}
+
+
+def measure(text, face, size, spacing=0):
+    """Width of a line of text, ignoring kerning."""
+    table = advances(face) or {}
+    return sum(table.get(ch, 0.55) * size + spacing for ch in text)
+
+
 class Canvas:
     """Collects SVG elements and the text each font face has to cover."""
 
@@ -291,6 +334,8 @@ HERO_CSS = (
     ".rule{animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}"
     ".spin{animation:spin 40s linear infinite}"
     ".pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 2.4s ease-out infinite}"
+    ".sweep{stroke-dasharray:1;animation:sweep .9s 1s cubic-bezier(.2,.7,.2,1) both}"
+    "@keyframes sweep{from{stroke-dashoffset:1}}"
     "@keyframes grow{from{transform:scaleY(0)}}"
     "@keyframes rise{from{opacity:0;transform:translateY(12px)}}"
     "@keyframes draw{from{stroke-dashoffset:1100}}"
@@ -336,6 +381,16 @@ def hero(login, s, theme):
         f"{s['last_day'].year}", "Mono", 13, th["accent"], extra='letter-spacing="1.8"')
     c.add("</g>")
 
+    # Availability, right after the eyebrow.
+    sx = 56 + measure(f"FIELD NOTES  ·  @{login.upper()}  ·  DEC 2026", "Mono", 13, 1.8) + 14
+    sw = measure(STATUS, "Mono", 11.5, 1) + 44
+    c.add(f'<g class="fig" style="animation-delay:.1s"><rect x="{sx:.1f}" y="51" width="{sw:.1f}" height="28" '
+          f'rx="14" fill="{th["surface"]}" stroke="{th["good"]}"/>'
+          f'<circle class="pulse" cx="{sx + 18:.1f}" cy="65" r="4" fill="{th["good"]}"/>'
+          f'<circle cx="{sx + 18:.1f}" cy="65" r="4" fill="{th["good"]}"/>')
+    c.t(sx + 31, 69, STATUS, "Mono", 11.5, th["good"], extra='letter-spacing="1"')
+    c.add("</g>")
+
     # Name, with the family name set in the accent italic.
     first, last = NAME.rsplit(" ", 1)
     c.text["Display"] += first
@@ -355,6 +410,11 @@ def hero(login, s, theme):
     c.add(f'<g class="fig" style="animation-delay:.3s"><text x="56" y="250" font-size="31" fill="{th["ink"]}" '
           f'font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{escape(before)}'
           f'<tspan fill="{th["accent"]}">{escape(key)}</tspan>{escape(after)}</text></g>')
+
+    kx = 56 + measure(before, "DisplayItalic", 31)
+    kw = measure(key, "DisplayItalic", 31)
+    c.add(f'<path class="sweep" pathLength="1" d="M{kx:.1f},262 q{kw / 4:.1f},-7 {kw / 2:.1f},-2 '
+          f't{kw / 2:.1f},-1" fill="none" stroke="{th["accent"]}" stroke-width="2.5" stroke-linecap="round"/>')
 
     # Focus chips.
     x = 56
@@ -501,6 +561,42 @@ def year(login, s, theme):
     return document(W, H, f"{login}'s year in numbers", desc, c, th, HERO_CSS)
 
 
+# ---------------------------------------------------------------- project cards
+
+def card(index, project, theme):
+    th, c = THEMES[theme], Canvas()
+    W, H = 640, 340
+    paper(c, th, W, H)
+    big, meaning = project["headline"]
+
+    # Accent edge that draws itself, and an oversized index numeral.
+    c.add(f'<path class="sweep" style="animation-delay:.2s" pathLength="1" d="M40,1.5 H{W - 40}" '
+          f'stroke="{th["accent"]}" stroke-width="3" stroke-linecap="round"/>')
+    c.text["DisplayItalic"] += str(index)
+    c.add(f'<text x="{W - 40}" y="112" text-anchor="end" font-size="104" fill="{th["accent"]}" '
+          f'fill-opacity="0.16" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{index}</text>')
+
+    c.t(40, 56, project["kind"], "Mono", 14, th["accent"], extra='letter-spacing="1.8"')
+    c.t(38, 104, project["title"], "Display", 42, th["ink"], extra='letter-spacing="-0.6"')
+    c.t(40, 136, project["text"], "Sans", 18, th["muted"])
+
+    c.add('<g class="fig" style="animation-delay:.35s">')
+    c.t(38, 208, big, "DisplayItalic", 54, th["accent"])
+    c.add("</g>")
+    c.t(40, 238, meaning, "Sans", 18, th["ink"])
+
+    x = 40
+    for tag in project["tags"]:
+        w = measure(tag, "Mono", 13, 1) + 26
+        c.add(f'<rect x="{x:.1f}" y="272" width="{w:.1f}" height="32" rx="16" fill="{th["surface"]}" '
+              f'stroke="{th["line_strong"]}"/>')
+        c.t(x + 13.5, 292.5, tag, "Mono", 13, th["ink"], extra='letter-spacing="1"')
+        x += w + 8
+    c.t(W - 40, 297, "→", "Sans", 26, th["accent"], anchor="end")
+    desc = f"{project['text']} {big}: {meaning}."
+    return document(W, H, project["title"], desc, c, th, HERO_CSS)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -517,10 +613,13 @@ def main():
     s = summarise(user)
     os.makedirs(out, exist_ok=True)
     for theme in THEMES:
-        for name, render in (("profile-hero", hero), ("profile-year", year)):
+        art = {"profile-hero": hero(login, s, theme), "profile-year": year(login, s, theme)}
+        for i, project in enumerate(PROJECTS, 1):
+            art[f"card-{project['slug']}"] = card(i, project, theme)
+        for name, svg in art.items():
             path = os.path.join(out, f"{name}-{theme}.svg")
             with open(path, "w", encoding="utf-8") as f:
-                f.write(render(login, s, theme))
+                f.write(svg)
             print(f"Wrote {path} ({os.path.getsize(path) // 1024} KB)")
 
 

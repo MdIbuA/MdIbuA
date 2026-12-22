@@ -20,12 +20,12 @@ I'm an IT engineering student who wires models, APIs, data pipelines and the clo
 
 ## 🚀 Featured work
 
-| Project | What it does |
-|---|---|
-| 🛡️ [**Tripwire**](https://github.com/MdIbuA/strands-tripwire) | Prompt-injection guardrail for AI agents. Cut attack success from 50% to 0% while 100% of benign tasks still completed (Strands, Amazon Bedrock). |
-| 🛣️ [**Stereo road anomaly detection**](https://github.com/MdIbuA/stereo-road-anomaly) | Metric pothole detection from a stereo pair: SGBM disparity, 3D point cloud and a from-scratch RANSAC road plane (OpenCV). |
-| 🌾 [**Kisan Mitra**](https://github.com/MdIbuA/murf-livekit-starter) | Real-time Tamil and English voice assistant for farmers with live mandi prices, weather and a crop-doctor agent (LiveKit, Deepgram, Murf, Gemini). |
-| 📈 [**CryptoPulse**](https://github.com/MdIbuA/CryptoPulse) | Full-stack crypto forecasting platform with LSTM and Gradient Boosting models (Infosys Springboard internship). |
+<p align="center">
+  <a href="https://github.com/MdIbuA/strands-tripwire"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-tripwire-dark.svg" /><img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-tripwire-light.svg" width="49%" alt="Tripwire: Prompt-injection guardrail for AI agents. 50% → 0%, attack success, every benign task still completed." /></picture></a>
+  <a href="https://github.com/MdIbuA/stereo-road-anomaly"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-stereo-dark.svg" /><img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-stereo-light.svg" width="49%" alt="Stereo Road Anomaly: Disparity, point cloud and a from-scratch RANSAC road plane. 2 views → 3D, metric pothole detection from a stereo pair." /></picture></a>
+  <a href="https://github.com/MdIbuA/murf-livekit-starter"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-kisan-dark.svg" /><img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-kisan-light.svg" width="49%" alt="Kisan Mitra: Live mandi prices, weather and a crop-doctor agent. Tamil + English, real-time voice assistant for farmers." /></picture></a>
+  <a href="https://github.com/MdIbuA/CryptoPulse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-cryptopulse-dark.svg" /><img src="https://raw.githubusercontent.com/MdIbuA/MdIbuA/output/card-cryptopulse-light.svg" width="49%" alt="CryptoPulse: Full-stack platform from my Infosys Springboard internship. LSTM + GBM, crypto price forecasting, end to end." /></picture></a>
+</p>
 
 ## 🧩 Open source
 
