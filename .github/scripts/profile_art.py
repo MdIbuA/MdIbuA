@@ -1,8 +1,8 @@
-"""Render the profile README artwork: a hero card and a "year in numbers" sheet.
+"""Render the profile README artwork: a hero, project cards and a year sheet.
 
-Both are drawn from public GitHub data in the portfolio's "Field notes" style
-(warm paper, ink, vermilion) and written in light and dark versions, which the
-README swaps with <picture> to follow the viewer's GitHub theme. Animation is
+They are drawn from public GitHub data in one of the colour themes below, each
+written in light and dark versions, which the README swaps with <picture> to
+follow the viewer's GitHub theme. Animation is
 pure CSS inside the SVG, and the finished frame is the resting state, so
 reduced-motion viewers and any renderer without animation see the full picture.
 
@@ -78,20 +78,82 @@ query($login: String!) {
 }
 """
 
-# Tokens from assets/css/main.css. Language colours are a ramp from the same
-# palette rather than GitHub's language colours, which clash with the paper.
-THEMES = {
-    "light": {
-        "bg": "#f4efe4", "surface": "#fbf8f1", "good": "#2f6b4f", "ink": "#1b1813", "muted": "#5a5347",
-        "faint": "#6f675a", "line": "#1b181321", "line_strong": "#1b181352", "accent": "#b4380f",
-        "ramp": ["#b4380f", "#1b1813", "#2f6b4f", "#8a6d3b", "#6f675a", "#c9bda6"],
+# Colour themes, each with a light and a dark version. `accent` is for small text
+# and has to stay readable on `bg`; `grad` paints the large type; `glow` is the
+# light drifting behind the card; `heat` is the calendar's five levels; `ramp`
+# colours the languages. Set THEME to switch, or PROFILE_THEME to preview one.
+THEME = "ember"
+PALETTES = {
+    # Sunset heat, grown from the portfolio's vermilion.
+    "ember": {
+        "light": {
+            "bg": "#fff7f0", "surface": "#ffffff", "good": "#086b41", "ink": "#1f0f14", "muted": "#5e454c",
+            "faint": "#7a5f66", "line": "#1f0f141a", "line_strong": "#1f0f1440", "accent": "#b52a14",
+            "grad": ["#f0440e", "#e0186c", "#8b2be2"], "glow": ["#ffb37a", "#ff9cc4", "#d9b8ff"],
+            "heat": ["#1f0f1412", "#ffc48a", "#ff8a3d", "#f0386b", "#a3199b"],
+            "ramp": ["#f0440e", "#e0186c", "#8b2be2", "#f5a300", "#0b9a8d", "#c9b3b8"],
+        },
+        "dark": {
+            "bg": "#0e070d", "surface": "#1d0f1a", "good": "#5ff0a8", "ink": "#fff3ec", "muted": "#d3bcc4",
+            "faint": "#ab929c", "line": "#fff3ec1a", "line_strong": "#fff3ec40", "accent": "#ff8a4c",
+            "grad": ["#ffb443", "#ff4f5e", "#d94bff"], "glow": ["#ff5a1f", "#e3126f", "#6a1bd1"],
+            "heat": ["#fff3ec14", "#7a2436", "#d13a45", "#ff7a3c", "#ffd15c"],
+            "ramp": ["#ff7a3c", "#ff3d81", "#b45cff", "#ffd15c", "#3fe0c5", "#7d6a75"],
+        },
     },
-    "dark": {
-        "bg": "#15130f", "surface": "#211e18", "good": "#7fcfa4", "ink": "#f1ebdf", "muted": "#b9b0a0",
-        "faint": "#a39a8a", "line": "#f1ebdf1f", "line_strong": "#f1ebdf4d", "accent": "#ff8f62",
-        "ramp": ["#ff8f62", "#f1ebdf", "#7fcfa4", "#d9b26f", "#a39a8a", "#5a5347"],
+    # Northern lights: green into blue.
+    "aurora": {
+        "light": {
+            "bg": "#f1fbf9", "surface": "#ffffff", "good": "#08775a", "ink": "#06202a", "muted": "#3c5661",
+            "faint": "#56707b", "line": "#06202a1a", "line_strong": "#06202a40", "accent": "#0a6f86",
+            "grad": ["#00a37a", "#0088c7", "#4a49e0"], "glow": ["#8ff0cf", "#93d9ff", "#c3c2ff"],
+            "heat": ["#06202a12", "#a3ead2", "#35c9a5", "#0a94c4", "#3b3fd1"],
+            "ramp": ["#00a37a", "#0088c7", "#4a49e0", "#e0a100", "#d8437f", "#b3c4ca"],
+        },
+        "dark": {
+            "bg": "#040b14", "surface": "#0b1826", "good": "#a8ff78", "ink": "#ecfbff", "muted": "#b3c9d4",
+            "faint": "#89a1ae", "line": "#ecfbff1a", "line_strong": "#ecfbff40", "accent": "#4ff0c8",
+            "grad": ["#8dffa8", "#2be4e8", "#5b8cff"], "glow": ["#00c98d", "#0a7bff", "#5a2bff"],
+            "heat": ["#ecfbff14", "#0f4a56", "#0f8f8a", "#2be0b0", "#c4ff7a"],
+            "ramp": ["#2be4b0", "#2ba8ff", "#8a7bff", "#ffd15c", "#ff6fa5", "#5d7482"],
+        },
+    },
+    # One loud colour, no gradients: acid lime and black.
+    "volt": {
+        "light": {
+            "bg": "#d4ff3f", "surface": "#eaffa0", "good": "#0b4d1c", "ink": "#0c1200", "muted": "#2d3a0a",
+            "faint": "#3d4c10", "line": "#0c120026", "line_strong": "#0c120066", "accent": "#0c1200",
+            "grad": ["#0c1200"] * 3, "glow": [],
+            "heat": ["#0c12001a", "#0c120052", "#0c120085", "#0c1200b8", "#0c1200"],
+            "ramp": ["#0c1200", "#4c6b00", "#ff4b1f", "#ffffff", "#7b5cff", "#93b32b"],
+        },
+        "dark": {
+            "bg": "#0a0c05", "surface": "#171b0c", "good": "#d4ff3f", "ink": "#f7ffe0", "muted": "#c0c9a6",
+            "faint": "#99a37f", "line": "#f7ffe01a", "line_strong": "#f7ffe040", "accent": "#d4ff3f",
+            "grad": ["#d4ff3f"] * 3, "glow": [],
+            "heat": ["#f7ffe014", "#445214", "#7c961f", "#a9cf2b", "#d4ff3f"],
+            "ramp": ["#d4ff3f", "#f7ffe0", "#ff6b3d", "#a48bff", "#7c961f", "#4a5137"],
+        },
+    },
+    # The portfolio's own tokens (assets/css/main.css): warm paper, ink, vermilion.
+    "paper": {
+        "light": {
+            "bg": "#f4efe4", "surface": "#fbf8f1", "good": "#2f6b4f", "ink": "#1b1813", "muted": "#5a5347",
+            "faint": "#6f675a", "line": "#1b181321", "line_strong": "#1b181352", "accent": "#b4380f",
+            "grad": ["#b4380f"] * 3, "glow": [],
+            "heat": ["#1b181321", "#b4380f52", "#b4380f8c", "#b4380fc7", "#b4380f"],
+            "ramp": ["#b4380f", "#1b1813", "#2f6b4f", "#8a6d3b", "#6f675a", "#c9bda6"],
+        },
+        "dark": {
+            "bg": "#15130f", "surface": "#211e18", "good": "#7fcfa4", "ink": "#f1ebdf", "muted": "#b9b0a0",
+            "faint": "#a39a8a", "line": "#f1ebdf1f", "line_strong": "#f1ebdf4d", "accent": "#ff8f62",
+            "grad": ["#ff8f62"] * 3, "glow": [],
+            "heat": ["#f1ebdf1f", "#ff8f6252", "#ff8f628c", "#ff8f62c7", "#ff8f62"],
+            "ramp": ["#ff8f62", "#f1ebdf", "#7fcfa4", "#d9b26f", "#a39a8a", "#5a5347"],
+        },
     },
 }
+THEMES = PALETTES[os.environ.get("PROFILE_THEME", THEME)]
 
 # CSS family -> (font file, pinned variation axes). Pinning makes each face a
 # small static font, which subsets far smaller than the variable original.
@@ -336,6 +398,8 @@ HERO_CSS = (
     ".pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 2.4s ease-out infinite}"
     ".sweep{stroke-dasharray:1;animation:sweep .9s 1s cubic-bezier(.2,.7,.2,1) both}"
     "@keyframes sweep{from{stroke-dashoffset:1}}"
+    ".drift{animation:drift 14s ease-in-out infinite alternate}"
+    "@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-70px,24px)}}"
     "@keyframes grow{from{transform:scaleY(0)}}"
     "@keyframes rise{from{opacity:0;transform:translateY(12px)}}"
     "@keyframes draw{from{stroke-dashoffset:1100}}"
@@ -344,12 +408,27 @@ HERO_CSS = (
 )
 
 
-def paper(c, th, w, h):
-    """Dot-grid paper texture, clipped to the card."""
-    c.add(f'<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
+def backdrop(c, th, w, h):
+    """The theme's gradient, its glow drifting behind the card, and a dot grid."""
+    c1, c2, c3 = th["grad"]
+    c.add(f'<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="440" y2="90" '
+          f'spreadMethod="reflect"><stop offset="0" stop-color="{c1}"/><stop offset=".5" stop-color="{c2}"/>'
+          f'<stop offset="1" stop-color="{c3}"/></linearGradient>'
+          f'<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
           f'<circle cx="1" cy="1" r="1" fill="{th["line_strong"]}"/></pattern>'
-          f'<clipPath id="card"><rect width="{w}" height="{h}" rx="14"/></clipPath></defs>'
-          f'<rect width="{w}" height="{h}" rx="14" fill="url(#dots)" opacity="0.55"/>')
+          f'<clipPath id="card"><rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="13.5"/></clipPath>')
+    for i, col in enumerate(th["glow"]):
+        c.add(f'<radialGradient id="glow{i}"><stop offset="0" stop-color="{col}" stop-opacity=".62"/>'
+              f'<stop offset=".5" stop-color="{col}" stop-opacity=".2"/>'
+              f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>')
+    c.add('</defs><g clip-path="url(#card)">')
+    # Kept to the edges, clear of the small text.
+    spots = [(w * 0.86, h * 0.1, w * 0.4, h * 0.62), (w * 0.52, -h * 0.08, w * 0.36, h * 0.42),
+             (w * 1.0, h * 0.72, w * 0.36, h * 0.6)]
+    for i, (_, (cx, cy, rx, ry)) in enumerate(zip(th["glow"], spots)):
+        c.add(f'<ellipse class="drift" style="animation-delay:{-i * 5}s" cx="{cx:.0f}" cy="{cy:.0f}" '
+              f'rx="{rx:.0f}" ry="{ry:.0f}" fill="url(#glow{i})"/>')
+    c.add(f'<rect width="{w}" height="{h}" fill="url(#dots)" opacity="0.45"/></g>')
 
 
 def seal(c, th, cx, cy):
@@ -364,7 +443,7 @@ def seal(c, th, cx, cy):
     c.add(f'<text font-family="\'Mono\', {FALLBACK["Mono"]}" font-size="11" fill="{th["muted"]}">'
           f'<textPath href="#ring" textLength="{circumference - 2:.1f}" lengthAdjust="spacing">'
           f'{escape(ring)}</textPath></text></g>')
-    c.add(f'<circle cx="{cx}" cy="{cy}" r="56" fill="{th["accent"]}"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="56" fill="url(#g)"/>')
     c.add(f'<circle cx="{cx}" cy="{cy}" r="49" fill="none" stroke="{th["bg"]}" stroke-opacity="0.6" '
           'stroke-dasharray="2 4"/>')
     c.t(cx, cy + 12, "Ibu", "DisplayItalic", 38, th["bg"], anchor="middle")
@@ -373,7 +452,7 @@ def seal(c, th, cx, cy):
 def hero(login, s, theme):
     th, c = THEMES[theme], Canvas()
     W, H = 1200, 676
-    paper(c, th, W, H)
+    backdrop(c, th, W, H)
     seal(c, th, 1060, 128)
 
     c.add('<g class="fig">')
@@ -397,7 +476,7 @@ def hero(login, s, theme):
     c.text["DisplayItalic"] += last
     c.add(f'<g class="fig" style="animation-delay:.1s"><text x="52" y="152" font-size="70" letter-spacing="-1.5" '
           f'fill="{th["ink"]}" font-family="\'Display\', {FALLBACK["Display"]}">{escape(first)} '
-          f'<tspan fill="{th["accent"]}" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">'
+          f'<tspan fill="url(#g)" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">'
           f'{escape(last)}</tspan></text></g>')
     c.add('<g class="fig" style="animation-delay:.2s">')
     c.t(56, 192, ROLE, "Sans", 20, th["muted"])
@@ -409,12 +488,12 @@ def hero(login, s, theme):
     c.text["DisplayItalic"] += TAGLINE
     c.add(f'<g class="fig" style="animation-delay:.3s"><text x="56" y="250" font-size="31" fill="{th["ink"]}" '
           f'font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{escape(before)}'
-          f'<tspan fill="{th["accent"]}">{escape(key)}</tspan>{escape(after)}</text></g>')
+          f'<tspan fill="url(#g)">{escape(key)}</tspan>{escape(after)}</text></g>')
 
     kx = 56 + measure(before, "DisplayItalic", 31)
     kw = measure(key, "DisplayItalic", 31)
     c.add(f'<path class="sweep" pathLength="1" d="M{kx:.1f},262 q{kw / 4:.1f},-7 {kw / 2:.1f},-2 '
-          f't{kw / 2:.1f},-1" fill="none" stroke="{th["accent"]}" stroke-width="2.5" stroke-linecap="round"/>')
+          f't{kw / 2:.1f},-1" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>')
 
     # Focus chips.
     x = 56
@@ -440,7 +519,7 @@ def hero(login, s, theme):
         if i:
             c.add(f'<line x1="{x - 14:.0f}" y1="352" x2="{x - 14:.0f}" y2="412" stroke="{th["line"]}"/>')
         c.add(f'<g class="fig" style="animation-delay:{0.6 + i * 0.12:.2f}s">')
-        c.t(x, 392, num, "Display", 50, th["accent"] if i == 0 else th["ink"],
+        c.t(x, 392, num, "Display", 50, "url(#g)" if i == 0 else th["ink"],
             extra='font-variant-numeric="tabular-nums lining-nums"')
         c.t(x + 2, 414, label.upper(), "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
         c.add("</g>")
@@ -461,7 +540,6 @@ def hero(login, s, theme):
     x0 = 56 + (W - 112 - (weeks * pitch - gap)) / 2
     y0 = 494
     c.t(56, 454, "THE LAST 12 MONTHS, DAY BY DAY", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
-    ops = ["1", "0.32", "0.55", "0.78", "1"]
     offset = days[0][0].isoweekday() % 7          # rows run Sunday to Saturday, like GitHub
     last_month = None
     for i, (d, n) in enumerate(days):
@@ -471,9 +549,8 @@ def hero(login, s, theme):
             last_month = d.month
             c.t(x, y0 - 8, MONTHS[d.month - 1].upper(), "Mono", 10, th["faint"], extra='letter-spacing="1"')
         lv = level(n)
-        fill = th["accent"] if lv else th["line"]
         c.add(f'<rect class="fig" style="animation-delay:{0.8 + col * 0.02:.2f}s" x="{x:.1f}" y="{y}" '
-              f'width="{cell}" height="{cell}" rx="3.5" fill="{fill}" fill-opacity="{ops[lv]}">'
+              f'width="{cell}" height="{cell}" rx="3.5" fill="{th["heat"][lv]}">'
               f'<title>{d:%d %b %Y}: {n} contributions</title></rect>')
     tx, ty = x0 + ((len(days) - 1 + offset) // 7) * pitch + cell / 2, y0 + ((len(days) - 1 + offset) % 7) * pitch + cell / 2
     c.add(f'<circle class="pulse" cx="{tx:.1f}" cy="{ty:.1f}" r="5" fill="{th["accent"]}"/>')
@@ -483,7 +560,7 @@ def hero(login, s, theme):
     c.t(lx - 8, ly + 10, "LESS", "Mono", 10, th["faint"], anchor="end", extra='letter-spacing="1"')
     for k in range(5):
         c.add(f'<rect x="{lx + k * 18}" y="{ly}" width="13" height="13" rx="3" '
-              f'fill="{th["accent"] if k else th["line"]}" fill-opacity="{ops[k]}"/>')
+              f'fill="{th["heat"][k]}"/>')
     c.t(lx + 5 * 18 + 4, ly + 10, "MORE", "Mono", 10, th["faint"], extra='letter-spacing="1"')
     best = max(days, key=lambda dn: dn[1])
     c.t(56, ly + 10, f"BUSIEST DAY: {best[1]} ON {best[0]:%d %b %Y}".upper(), "Mono", 10, th["accent"],
@@ -502,7 +579,7 @@ def hero(login, s, theme):
 def year(login, s, theme):
     th, c = THEMES[theme], Canvas()
     W, H = 1200, 400
-    paper(c, th, W, H)
+    backdrop(c, th, W, H)
 
     # Contributions by month, with the average.
     c.t(56, 64, "Contributions by month", "Display", 28, th["ink"])
@@ -520,7 +597,7 @@ def year(login, s, theme):
         x = x0 + i * step
         c.add(f'<rect class="bar" style="animation-delay:{0.15 + i * 0.05:.2f}s" x="{x + 8:.1f}" '
               f'y="{base - h:.1f}" width="{step - 16:.1f}" height="{max(h, 1):.1f}" rx="2" '
-              f'fill="{th["accent"] if v == top else th["ink"]}" '
+              f'fill="{"url(#g)" if v == top else th["ink"]}" '
               f'fill-opacity="{1 if v == top else 0.85 if v >= avg else 0.4}">'
               f'<title>{MONTHS[m - 1]} {y_}: {v} contributions</title></rect>')
         c.t(x + step / 2, base - h - 8, fmt(v), "Mono", 11, th["muted"], anchor="middle",
@@ -566,22 +643,22 @@ def year(login, s, theme):
 def card(index, project, theme):
     th, c = THEMES[theme], Canvas()
     W, H = 640, 340
-    paper(c, th, W, H)
+    backdrop(c, th, W, H)
     big, meaning = project["headline"]
 
     # Accent edge that draws itself, and an oversized index numeral.
     c.add(f'<path class="sweep" style="animation-delay:.2s" pathLength="1" d="M40,1.5 H{W - 40}" '
-          f'stroke="{th["accent"]}" stroke-width="3" stroke-linecap="round"/>')
+          f'stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>')
     c.text["DisplayItalic"] += str(index)
-    c.add(f'<text x="{W - 40}" y="112" text-anchor="end" font-size="104" fill="{th["accent"]}" '
-          f'fill-opacity="0.16" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{index}</text>')
+    c.add(f'<text x="{W - 40}" y="112" text-anchor="end" font-size="104" fill="url(#g)" '
+          f'fill-opacity="0.3" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{index}</text>')
 
     c.t(40, 56, project["kind"], "Mono", 14, th["accent"], extra='letter-spacing="1.8"')
     c.t(38, 104, project["title"], "Display", 42, th["ink"], extra='letter-spacing="-0.6"')
     c.t(40, 136, project["text"], "Sans", 18, th["muted"])
 
     c.add('<g class="fig" style="animation-delay:.35s">')
-    c.t(38, 208, big, "DisplayItalic", 54, th["accent"])
+    c.t(38, 208, big, "DisplayItalic", 58, "url(#g)")
     c.add("</g>")
     c.t(40, 238, meaning, "Sans", 18, th["ink"])
 

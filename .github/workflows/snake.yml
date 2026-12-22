@@ -25,7 +25,8 @@ jobs:
             .github/scripts
             assets/fonts
 
-      # README hero and "year in numbers" artwork, light and dark. fontTools
+      # README hero, project cards and year sheet, light and dark. The snake below
+      # uses the same "ember" colours; change both if THEME changes. fontTools
       # subsets the site's fonts into the SVGs.
       - name: Generate profile artwork
         run: |
@@ -39,8 +40,8 @@ jobs:
         with:
           github_user_name: MdIbuA
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+            dist/github-contribution-grid-snake.svg?color_snake=#8b2be2&color_dots=#f3e9e4,#ffc48a,#ff8a3d,#f0386b,#a3199b
+            dist/github-contribution-grid-snake-dark.svg?color_snake=#d94bff&color_dots=#21171f,#7a2436,#d13a45,#ff7a3c,#ffd15c
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:

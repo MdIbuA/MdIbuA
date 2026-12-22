@@ -12,10 +12,10 @@ I'm an IT engineering student who wires models, APIs, data pipelines and the clo
 > 💼 **Open to** software and AI engineering **internships for 2026–27** and **full-time roles from June 2027**. [Get in touch](mailto:ibrahimabdullah.dev@gmail.com).
 
 <p>
-  <a href="https://mdibua.github.io/MdIbuA/"><img src="https://img.shields.io/badge/Portfolio-mdibua.github.io-B4380F?style=flat-square" alt="Portfolio" /></a>
-  <a href="https://mdibua.github.io/MdIbuA/assets/Mohamed-Ibrahim-Abdullah-Resume.pdf"><img src="https://img.shields.io/badge/Resume-PDF-1B1813?style=flat-square" alt="Resume (PDF)" /></a>
-  <a href="https://www.linkedin.com/in/mohamedibrahimbinabdullah"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="mailto:ibrahimabdullah.dev@gmail.com"><img src="https://img.shields.io/badge/Email-ibrahimabdullah.dev-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email" /></a>
+  <a href="https://mdibua.github.io/MdIbuA/"><img src="https://img.shields.io/badge/Portfolio-mdibua.github.io-F0440E?style=for-the-badge" alt="Portfolio" /></a>
+  <a href="https://mdibua.github.io/MdIbuA/assets/Mohamed-Ibrahim-Abdullah-Resume.pdf"><img src="https://img.shields.io/badge/Resume-PDF-E0186C?style=for-the-badge" alt="Resume (PDF)" /></a>
+  <a href="https://www.linkedin.com/in/mohamedibrahimbinabdullah"><img src="https://img.shields.io/badge/LinkedIn-Connect-B0239F?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <a href="mailto:ibrahimabdullah.dev@gmail.com"><img src="https://img.shields.io/badge/Email-ibrahimabdullah.dev-8B2BE2?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
 </p>
 
 ## 🚀 Featured work
