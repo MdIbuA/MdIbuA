@@ -256,61 +256,136 @@ def fmt(n):
 
 # ---------------------------------------------------------------- hero
 
+# What the hero's chips name: the threads running through the featured projects.
+FOCUS = ["AGENT GUARDRAILS", "COMPUTER VISION", "VOICE AI", "CLOUD"]
+
 HERO_CSS = (
     ".bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}"
     ".fig{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}"
     ".rule{animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}"
+    ".spin{animation:spin 40s linear infinite}"
+    ".pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 2.4s ease-out infinite}"
     "@keyframes grow{from{transform:scaleY(0)}}"
-    "@keyframes rise{from{opacity:0;transform:translateY(10px)}}"
+    "@keyframes rise{from{opacity:0;transform:translateY(12px)}}"
     "@keyframes draw{from{stroke-dashoffset:1100}}"
+    "@keyframes spin{to{transform:rotate(360deg)}}"
+    "@keyframes pulse{from{transform:scale(1);opacity:.55}to{transform:scale(3.2);opacity:0}}"
 )
+
+
+def paper(c, th, w, h):
+    """Dot-grid paper texture, clipped to the card."""
+    c.add(f'<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
+          f'<circle cx="1" cy="1" r="1" fill="{th["line_strong"]}"/></pattern>'
+          f'<clipPath id="card"><rect width="{w}" height="{h}" rx="14"/></clipPath></defs>'
+          f'<rect width="{w}" height="{h}" rx="14" fill="url(#dots)" opacity="0.55"/>')
+
+
+def seal(c, th, cx, cy):
+    """A slowly turning seal: monogram in an accent disc, ringed by running text."""
+    ring = " FIELD NOTES · AI SYSTEMS THAT HOLD UP ·"
+    r = 74
+    circumference = 2 * 3.14159 * r
+    c.add(f'<defs><path id="ring" d="M{cx - r},{cy} a{r},{r} 0 1,1 {2 * r},0 a{r},{r} 0 1,1 {-2 * r},0"/></defs>')
+    c.add(f'<g class="spin" style="transform-origin:{cx}px {cy}px">')
+    c.text["Mono"] += ring
+    # textLength stretches the phrase to exactly one turn, so the seam never overlaps.
+    c.add(f'<text font-family="\'Mono\', {FALLBACK["Mono"]}" font-size="11" fill="{th["muted"]}">'
+          f'<textPath href="#ring" textLength="{circumference - 2:.1f}" lengthAdjust="spacing">'
+          f'{escape(ring)}</textPath></text></g>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="56" fill="{th["accent"]}"/>')
+    c.add(f'<circle cx="{cx}" cy="{cy}" r="49" fill="none" stroke="{th["bg"]}" stroke-opacity="0.6" '
+          'stroke-dasharray="2 4"/>')
+    c.t(cx, cy + 12, "Ibu", "DisplayItalic", 38, th["bg"], anchor="middle")
 
 
 def hero(login, s, theme):
     th, c = THEMES[theme], Canvas()
-    W, H = 1200, 420
-    c.t(56, 66, f"FIELD NOTES  ·  @{login.upper()}  ·  {MONTHS[s['last_day'].month - 1].upper()} "
-        f"{s['last_day'].year}", "Mono", 13, th["accent"], extra='letter-spacing="1.5"')
-    c.t(54, 136, NAME, "Display", 58, th["ink"], extra='letter-spacing="-1"')
-    c.t(56, 174, ROLE, "Sans", 19, th["muted"])
-    c.add(f'<line class="rule" x1="56" y1="200" x2="772" y2="200" stroke="{th["line_strong"]}" '
-          'stroke-dasharray="1100"/>')
-    c.t(56, 242, TAGLINE, "DisplayItalic", 27, th["ink"])
+    W, H = 1200, 540
+    paper(c, th, W, H)
+    seal(c, th, 1060, 128)
 
-    # Key figures, 2 x 2, on the right.
-    figs = [(fmt(s["total"]), "contributions"), (fmt(s["active"]), "active days"),
+    c.add('<g class="fig">')
+    c.t(56, 70, f"FIELD NOTES  ·  @{login.upper()}  ·  {MONTHS[s['last_day'].month - 1].upper()} "
+        f"{s['last_day'].year}", "Mono", 13, th["accent"], extra='letter-spacing="1.8"')
+    c.add("</g>")
+
+    # Name, with the family name set in the accent italic.
+    first, last = NAME.rsplit(" ", 1)
+    c.text["Display"] += first
+    c.text["DisplayItalic"] += last
+    c.add(f'<g class="fig" style="animation-delay:.1s"><text x="52" y="152" font-size="70" letter-spacing="-1.5" '
+          f'fill="{th["ink"]}" font-family="\'Display\', {FALLBACK["Display"]}">{escape(first)} '
+          f'<tspan fill="{th["accent"]}" font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">'
+          f'{escape(last)}</tspan></text></g>')
+    c.add('<g class="fig" style="animation-delay:.2s">')
+    c.t(56, 192, ROLE, "Sans", 20, th["muted"])
+    c.add("</g>")
+
+    # Tagline, with its key phrase picked out.
+    key = "hold up"
+    before, after = TAGLINE.split(key)
+    c.text["DisplayItalic"] += TAGLINE
+    c.add(f'<g class="fig" style="animation-delay:.3s"><text x="56" y="250" font-size="31" fill="{th["ink"]}" '
+          f'font-family="\'DisplayItalic\', {FALLBACK["DisplayItalic"]}">{escape(before)}'
+          f'<tspan fill="{th["accent"]}">{escape(key)}</tspan>{escape(after)}</text></g>')
+
+    # Focus chips.
+    x = 56
+    for i, label in enumerate(FOCUS):
+        w = len(label) * 8.1 + 30
+        c.add(f'<g class="fig" style="animation-delay:{0.4 + i * 0.08:.2f}s">'
+              f'<rect x="{x}" y="276" width="{w:.0f}" height="30" rx="15" fill="{th["surface"]}" '
+              f'stroke="{th["accent"] if i == 0 else th["line_strong"]}"/>')
+        c.t(x + w / 2, 295.5, label, "Mono", 11.5, th["accent"] if i == 0 else th["ink"], anchor="middle",
+            extra='letter-spacing="1.4"')
+        c.add("</g>")
+        x += w + 10
+
+    # Key figures as a band of four.
+    figs = [(fmt(s["total"]), "contributions, 12 mo"), (fmt(s["active"]), "active days"),
             (f"{s['longest']}d", "longest streak"), (fmt(s["repos"]), "public repos")]
-    c.add(f'<line x1="828" y1="48" x2="828" y2="252" stroke="{th["line"]}"/>')
+    c.add(f'<line class="rule" x1="56" y1="334" x2="{W - 56}" y2="334" stroke="{th["line_strong"]}" '
+          'stroke-dasharray="1100"/>')
+    col = (W - 112) / 4
     for i, (num, label) in enumerate(figs):
-        x, y = 862 + (i % 2) * 160, 108 + (i // 2) * 112
-        c.add(f'<g class="fig" style="animation-delay:{0.25 + i * 0.12:.2f}s">')
-        c.t(x, y, num, "Display", 44, th["accent"] if i == 0 else th["ink"],
+        x = 56 + i * col
+        if i:
+            c.add(f'<line x1="{x - 14:.0f}" y1="352" x2="{x - 14:.0f}" y2="412" stroke="{th["line"]}"/>')
+        c.add(f'<g class="fig" style="animation-delay:{0.6 + i * 0.12:.2f}s">')
+        c.t(x, 392, num, "Display", 50, th["accent"] if i == 0 else th["ink"],
             extra='font-variant-numeric="tabular-nums lining-nums"')
-        c.t(x + 2, y + 26, label.upper(), "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+        c.t(x + 2, 414, label.upper(), "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
         c.add("</g>")
 
-    # The year as weekly bars, drawn in date order. Busiest week in the accent.
+    # The year as weekly bars, drawn in date order. Busiest week in the accent,
+    # and a pulse on the current week.
     weekly = s["weekly"]
     top = max(weekly) or 1
     peak = weekly.index(top) if any(weekly) else -1
-    x0, x1, base, ph = 56, W - 56, 372, 78
+    x0, x1, base, ph = 56, W - 56, 494, 50
     step = (x1 - x0) / len(weekly)
     c.add(f'<line x1="{x0}" y1="{base + 0.5}" x2="{x1}" y2="{base + 0.5}" stroke="{th["line_strong"]}"/>')
     for i, v in enumerate(weekly):
         h = max(2, ph * v / top) if v else 2
         fill = th["accent"] if i == peak else th["ink"]
-        op = "1" if i == peak else ("0.78" if v else "0.18")
-        c.add(f'<rect class="bar" style="animation-delay:{0.4 + i * 0.018:.3f}s" x="{x0 + i * step + 1.5:.1f}" '
+        op = "1" if i == peak else (f"{0.35 + 0.5 * v / top:.2f}" if v else "0.15")
+        c.add(f'<rect class="bar" style="animation-delay:{0.8 + i * 0.018:.3f}s" x="{x0 + i * step + 1.5:.1f}" '
               f'y="{base - h:.1f}" width="{step - 3:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}" '
               f'fill-opacity="{op}"><title>Week {i + 1}: {v} contributions</title></rect>')
-    c.t(x0, base + 26, "LAST 12 MONTHS, WEEK BY WEEK", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
+    nx = x0 + (len(weekly) - 0.5) * step
+    ny = base - (max(2, ph * weekly[-1] / top) if weekly[-1] else 2) - 9
+    c.add(f'<circle class="pulse" cx="{nx:.1f}" cy="{ny:.1f}" r="4" fill="{th["accent"]}"/>'
+          f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="4" fill="{th["accent"]}"/>')
+    c.t(x0, base + 24, "LAST 12 MONTHS, WEEK BY WEEK", "Mono", 11, th["faint"], extra='letter-spacing="1.2"')
     if peak >= 0:
-        c.t(x1, base + 26, f"BUSIEST WEEK: {top}", "Mono", 11, th["accent"], anchor="end",
-            extra='letter-spacing="1.2"')
+        c.t(x1, base + 24, f"BUSIEST WEEK: {top}  ·  ● THIS WEEK: {weekly[-1]}", "Mono", 11, th["accent"],
+            anchor="end", extra='letter-spacing="1.2"')
 
-    desc = (f"{ROLE}. {TAGLINE} In the last 12 months: {fmt(s['total'])} contributions on "
-            f"{fmt(s['active'])} active days, a longest streak of {s['longest']} days, and "
-            f"{fmt(s['repos'])} public repositories. The busiest week had {top} contributions.")
+    desc = (f"{ROLE}. {TAGLINE} Focus: {', '.join(f.lower() for f in FOCUS)}. In the last 12 months: "
+            f"{fmt(s['total'])} contributions on {fmt(s['active'])} active days, a longest streak of "
+            f"{s['longest']} days, and {fmt(s['repos'])} public repositories. The busiest week had {top} "
+            "contributions.")
     return document(W, H, NAME, desc, c, th, HERO_CSS)
 
 
@@ -319,6 +394,7 @@ def hero(login, s, theme):
 def year(login, s, theme):
     th, c = THEMES[theme], Canvas()
     W, H = 1200, 400
+    paper(c, th, W, H)
 
     # Contributions by month, with the average.
     c.t(56, 64, "Contributions by month", "Display", 28, th["ink"])
@@ -336,7 +412,8 @@ def year(login, s, theme):
         x = x0 + i * step
         c.add(f'<rect class="bar" style="animation-delay:{0.15 + i * 0.05:.2f}s" x="{x + 8:.1f}" '
               f'y="{base - h:.1f}" width="{step - 16:.1f}" height="{max(h, 1):.1f}" rx="2" '
-              f'fill="{th["ink"]}" fill-opacity="{0.85 if v >= avg else 0.4}">'
+              f'fill="{th["accent"] if v == top else th["ink"]}" '
+              f'fill-opacity="{1 if v == top else 0.85 if v >= avg else 0.4}">'
               f'<title>{MONTHS[m - 1]} {y_}: {v} contributions</title></rect>')
         c.t(x + step / 2, base - h - 8, fmt(v), "Mono", 11, th["muted"], anchor="middle")
         c.t(x + step / 2, base + 22, MONTHS[m - 1].upper(), "Mono", 11, th["faint"], anchor="middle")
