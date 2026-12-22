@@ -9,6 +9,8 @@
 
 I'm an IT engineering student who wires models, APIs, data pipelines and the cloud they run on into products people can use, and I write down where they fall short. Right now that means **guardrails for AI agents**, **computer vision**, **voice AI**, and the **cloud** plumbing underneath.
 
+> 💼 **Open to** software and AI engineering **internships for 2026–27** and **full-time roles from June 2027**. [Get in touch](mailto:ibrahimabdullah.dev@gmail.com).
+
 <p>
   <a href="https://mdibua.github.io/MdIbuA/"><img src="https://img.shields.io/badge/Portfolio-mdibua.github.io-B4380F?style=flat-square" alt="Portfolio" /></a>
   <a href="https://mdibua.github.io/MdIbuA/assets/Mohamed-Ibrahim-Abdullah-Resume.pdf"><img src="https://img.shields.io/badge/Resume-PDF-1B1813?style=flat-square" alt="Resume (PDF)" /></a>
