@@ -422,6 +422,55 @@ main > section { max-width: var(--max); margin-inline: auto; padding-inline: var
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
 }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+/* ASCII drawing of the portrait: a glyph mask filled with the accent, so it follows light/dark.
+   Shown only once JS can flip it back to the photo; without JS the photo shows as before. */
+.portrait__ascii {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--accent);
+  -webkit-mask: url("../img/ibu-portrait-ascii.webp") center / cover no-repeat;
+  mask: url("../img/ibu-portrait-ascii.webp") center / cover no-repeat;
+  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
+}
+.portrait picture { display: block; height: 100%; }
+.is-ready .portrait img { opacity: 0; transform: scale(1.03); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+.portrait.is-photo img { opacity: 1; transform: none; }
+.portrait.is-photo .portrait__ascii { opacity: 0; transform: scale(0.98); }
+.portrait__flip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.portrait__flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.portrait__chip {
+  position: absolute;
+  top: 1.5rem;
+  right: -0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: transform 0.2s var(--ease), border-color 0.2s;
+}
+.portrait__chip::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.portrait__flip:hover .portrait__chip { transform: translateY(-2px); border-color: var(--accent); }
 .hero__portrait::before {
   content: "";
   position: absolute;
@@ -487,6 +536,7 @@ main > section { max-width: var(--max); margin-inline: auto; padding-inline: var
   .hero__grid { grid-template-columns: 1fr; }
   .hero__portrait { justify-self: center; max-width: 17rem; margin-top: 1.5rem; margin-inline: auto; }
   .portrait__card { left: -0.75rem; bottom: 1rem; max-width: 14rem; font-size: 0.8rem; }
+  .portrait__chip { top: 1rem; right: -0.6rem; }
   .hero__portrait::before { inset: 0.8rem -0.8rem -0.8rem 0.8rem; }
 }
 @media (max-width: 26em) {

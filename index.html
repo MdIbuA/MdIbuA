@@ -130,12 +130,16 @@
         </div>
 
         <figure class="hero__portrait">
-          <div class="portrait">
+          <div class="portrait" data-portrait>
+            <span class="portrait__ascii js-only" aria-hidden="true"></span>
             <picture>
               <source type="image/webp" srcset="assets/img/ibu-portrait-480.webp 480w, assets/img/ibu-portrait-800.webp 800w" sizes="(min-width: 60em) 30vw, (min-width: 40em) 45vw, 80vw">
               <img src="assets/img/ibu-portrait-480.jpg" width="480" height="640" alt="Portrait of Mohamed Ibrahim Abdullah in a dark blazer and white shirt, wearing clear-framed glasses." fetchpriority="high" decoding="async">
             </picture>
           </div>
+          <button type="button" class="portrait__flip js-only" data-portrait-flip aria-pressed="false" aria-label="Show my photo instead of the ASCII drawing">
+            <span class="portrait__chip" aria-hidden="true" data-portrait-chip>See photo</span>
+          </button>
           <figcaption class="portrait__card">
             <span class="portrait__label">Now</span>
             <span>B.Tech IT, graduating 2027 · AWS Student Builder Campus Leader · Microsoft Learn Student Ambassador</span>

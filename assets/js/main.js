@@ -279,8 +279,23 @@ function initCopy() {
   }));
 }
 
+/* ---------------------------------------------------------------------------
+   Hero portrait: shown as an ASCII drawing; click (or Enter/Space) flips to the photo and back.
+--------------------------------------------------------------------------- */
+function initPortrait() {
+  const portrait = $('[data-portrait]');
+  const btn = $('[data-portrait-flip]');
+  const chip = $('[data-portrait-chip]');
+  if (!portrait || !btn || !chip) return;
+  btn.addEventListener('click', () => {
+    const photo = portrait.classList.toggle('is-photo');
+    btn.setAttribute('aria-pressed', String(photo));
+    chip.textContent = photo ? 'See ASCII' : 'See photo';
+  });
+}
+
 // Each feature is isolated so one failure cannot take the others down.
-[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy].forEach((fn) => {
+[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy, initPortrait].forEach((fn) => {
   try { fn(); } catch (err) { console.error(`[portfolio] ${fn.name} failed`, err); }
 });
 $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
