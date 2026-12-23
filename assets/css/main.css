@@ -990,6 +990,12 @@ main > .contact { max-width: none; padding-inline: 0; }
   .contact__email:hover { text-underline-offset: 0.32em; }
 }
 
+/* Page-wide cursor trail canvas (initCursorField): a faint overlay above the content, never clickable. */
+:root[data-theme="dark"] .cursor-field { mix-blend-mode: screen; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cursor-field { mix-blend-mode: screen; } }
+.cursor-field { position: fixed; inset: 0; z-index: 90; mix-blend-mode: multiply; width: 100vw; height: 100vh; pointer-events: none; }
+@media print { .cursor-field { display: none; } }
+
 /* ---------- Motion ---------- */
 .anim .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), translate 0.35s var(--ease), border-color 0.3s, box-shadow 0.3s, background-color 0.3s; }
 .anim .reveal.is-in { opacity: 1; transform: none; }

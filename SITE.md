@@ -44,6 +44,7 @@ Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSO
 - **Search menu:** the `COMMANDS` array in `main.js`.
 - **Hero portrait:** shown as an ASCII drawing (`assets/img/ibu-portrait-ascii.webp`, a transparent glyph mask that CSS fills with `--accent`, so it follows light/dark). Clicking it flips to the real photo and back (`initPortrait` in `main.js`). When motion is allowed, `asciiCanvas` redraws it on a canvas from `assets/img/ibu-portrait-ascii.json` (characters plus per-character opacity): the characters assemble on load, scatter away from the pointer and spring back. With reduced motion the static mask stays. Without JavaScript the photo shows. The mask's generator script is kept outside the repo.
 - **Hover effects:** the "Hover layer" block in `main.css`. Mouse-only lifts use the `translate` property (not `transform`, which the scroll reveal owns). Cards listed in `initSpotlight` get a cursor-following glow via `--mx`/`--my`.
+- **Cursor trail:** `initCursorField` in `main.js` draws faint ASCII characters around the mouse on a fixed canvas over the whole page (`.cursor-field`, blended so text stays readable). It is mouse-only, off with reduced motion, and idle when the mouse is still.
 - **Social preview:** `assets/img/og-image.png` (1200×630) was rendered from the site's fonts and portrait; regenerate it if the headline changes.
 - **Skills:** `is-built` means the skill was used in a project on the page; `is-studied` means coursework or training.
 

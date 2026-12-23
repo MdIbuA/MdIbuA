@@ -428,8 +428,84 @@ function initSpotlight() {
   });
 }
 
+/* ---------------------------------------------------------------------------
+   Page-wide cursor trail (mouse only, motion allowed): a fixed, faint canvas over the page
+   where faint ASCII characters light up around the pointer and fade out. It draws only
+   while there is heat left, so an idle page costs nothing.
+--------------------------------------------------------------------------- */
+function initCursorField() {
+  if (reduceMotion.matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const RAMP = ' .:-=+*#%@';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cursor-field';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  const CW = 12; const CH = 20; const R = 150;
+  let cols = 0; let rows = 0; let heat = new Float32Array(0); let seed = new Uint8Array(0);
+  let color = '#b4380f'; let raf = 0; let px = -1e4; let py = -1e4; let lastX = 0; let lastY = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = '13px "Geist Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'top';
+    cols = Math.ceil(innerWidth / CW); rows = Math.ceil(innerHeight / CH);
+    heat = new Float32Array(cols * rows);
+    seed = Uint8Array.from({ length: cols * rows }, () => Math.random() * 255);
+  }
+
+  function addHeat(x, y, amount) {
+    const c0 = Math.max(0, Math.floor((x - R) / CW)); const c1 = Math.min(cols - 1, Math.ceil((x + R) / CW));
+    const r0 = Math.max(0, Math.floor((y - R) / CH)); const r1 = Math.min(rows - 1, Math.ceil((y + R) / CH));
+    for (let r = r0; r <= r1; r += 1) {
+      for (let c = c0; c <= c1; c += 1) {
+        const d = Math.hypot(c * CW + CW / 2 - x, r * CH + CH / 2 - y);
+        if (d < R) { const i = r * cols + c; heat[i] = Math.min(1, heat[i] + (1 - d / R) ** 2 * amount); }
+      }
+    }
+  }
+
+  function frame(t) {
+    raf = 0;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = color;
+    let alive = false;
+    const tick = Math.floor(t / 90);
+    for (let i = 0; i < heat.length; i += 1) {
+      const h = heat[i];
+      if (h < 0.015) { heat[i] = 0; continue; }
+      alive = true;
+      // Characters flicker as they cool: denser glyphs where it's hottest.
+      const k = Math.max(1, Math.min(9, Math.round(h * 8 + ((seed[i] + tick) % 3) - 1)));
+      ctx.globalAlpha = h * 0.32;
+      ctx.fillText(RAMP[k], (i % cols) * CW, Math.floor(i / cols) * CH);
+      heat[i] = h * 0.94;
+    }
+    ctx.globalAlpha = 1;
+    if (alive) raf = requestAnimationFrame(frame);
+  }
+
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    px = e.clientX; py = e.clientY;
+    // Fill in along fast moves so the trail stays continuous.
+    const steps = Math.min(8, Math.ceil(Math.hypot(px - lastX, py - lastY) / 40));
+    for (let s = 1; s <= steps; s += 1) addHeat(lastX + ((px - lastX) * s) / steps, lastY + ((py - lastY) * s) / steps, 0.35 / steps + 0.08);
+    lastX = px; lastY = py;
+    wake();
+  }, { passive: true });
+  window.addEventListener('resize', resize);
+  const syncColor = () => { color = getComputedStyle(document.body).getPropertyValue('--accent').trim() || color; };
+  new MutationObserver(syncColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  prefersDark.addEventListener('change', syncColor);
+  resize(); syncColor();
+}
+
 // Each feature is isolated so one failure cannot take the others down.
-[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy, initPortrait, initSpotlight].forEach((fn) => {
+[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy, initPortrait, initSpotlight, initCursorField].forEach((fn) => {
   try { fn(); } catch (err) { console.error(`[portfolio] ${fn.name} failed`, err); }
 });
 $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
