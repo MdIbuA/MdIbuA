@@ -281,17 +281,135 @@ function initCopy() {
 
 /* ---------------------------------------------------------------------------
    Hero portrait: shown as an ASCII drawing; click (or Enter/Space) flips to the photo and back.
+   With motion allowed, the drawing is redrawn on a canvas whose characters assemble on load,
+   scatter away from the pointer and spring home. The CSS mask stays as the static fallback.
 --------------------------------------------------------------------------- */
 function initPortrait() {
   const portrait = $('[data-portrait]');
   const btn = $('[data-portrait-flip]');
   const chip = $('[data-portrait-chip]');
   if (!portrait || !btn || !chip) return;
+  let ascii = null;
   btn.addEventListener('click', () => {
     const photo = portrait.classList.toggle('is-photo');
     btn.setAttribute('aria-pressed', String(photo));
     chip.textContent = photo ? 'See ASCII' : 'See photo';
+    if (!photo) ascii?.wake(true);
   });
+  if (reduceMotion.matches || !('ResizeObserver' in window)) return;
+  fetch(new URL('../img/ibu-portrait-ascii.json', import.meta.url))
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
+    .then((data) => document.fonts.load('16px "Geist Mono"').catch(() => {}).then(() => data))
+    .then((data) => { ascii = asciiCanvas(portrait, btn, data); })
+    .catch((err) => console.warn('[portfolio] ASCII motion unavailable', err));
+}
+
+function asciiCanvas(portrait, target, { cols, rows, aspect, chars, alpha }) {
+  const RAMP = ' .:-=+*#%@';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'portrait__canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  portrait.append(canvas);
+  const ctx = canvas.getContext('2d');
+
+  // One record per visible character: home cell, offset, velocity, heat.
+  const glyphs = [];
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const k = RAMP.indexOf(chars[r][c]);
+      if (k > 0) glyphs.push({ c, r, k, a: Number(alpha[r][c]) / 9, x: 0, y: 0, vx: 0, vy: 0, heat: 0 });
+    }
+  }
+
+  let W = 0; let H = 0; let cw = 0; let ch = 0; let ox = 0; let oy = 0; let dpr = 1;
+  let color = '#b4380f';
+  const pointer = { x: 0, y: 0, active: false, speed: 0 };
+  let raf = 0;
+
+  function layout() {
+    const rect = portrait.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    cw = W / (cols + 3.3); ch = cw * aspect;
+    ox = (W - cols * cw) / 2; oy = (H - rows * ch) / 2;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `${(cw / 0.6).toFixed(2)}px "Geist Mono", ui-monospace, monospace`;
+    ctx.textBaseline = 'top';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = color;
+    for (const g of glyphs) {
+      const hot = g.heat;
+      ctx.globalAlpha = Math.min(1, g.a + hot * 0.6);
+      const k = Math.min(9, g.k + Math.round(hot * 4));
+      ctx.fillText(RAMP[k], ox + g.c * cw + g.x, oy + g.r * ch + g.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function step() {
+    raf = 0;
+    const R = Math.max(60, W * 0.22);
+    const push = 1.6 + Math.min(pointer.speed, 40) * 0.12;
+    let moving = false;
+    for (const g of glyphs) {
+      if (pointer.active) {
+        const dx = ox + (g.c + 0.5) * cw + g.x - pointer.x;
+        const dy = oy + (g.r + 0.5) * ch + g.y - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (1 - d / R) ** 2;
+          g.vx += (dx / d) * f * push * 3;
+          g.vy += (dy / d) * f * push * 3;
+          g.heat = Math.max(g.heat, f);
+        }
+      }
+      g.vx = (g.vx - g.x * 0.08) * 0.82;
+      g.vy = (g.vy - g.y * 0.08) * 0.82;
+      g.x += g.vx; g.y += g.vy;
+      g.heat *= 0.93;
+      if (Math.abs(g.x) > 0.05 || Math.abs(g.y) > 0.05 || g.heat > 0.01) moving = true;
+      else { g.x = 0; g.y = 0; g.vx = 0; g.vy = 0; g.heat = 0; }
+    }
+    pointer.speed *= 0.85;
+    draw();
+    if (moving || pointer.active) wake();
+  }
+
+  function wake(refreshColor = false) {
+    if (refreshColor) color = getComputedStyle(portrait).getPropertyValue('--accent').trim() || color;
+    if (!raf && !portrait.classList.contains('is-photo')) raf = requestAnimationFrame(step);
+  }
+
+  const toLocal = (e) => {
+    const rect = portrait.getBoundingClientRect();
+    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    pointer.speed = Math.hypot(x - pointer.x, y - pointer.y);
+    pointer.x = x; pointer.y = y;
+  };
+  target.addEventListener('pointermove', (e) => { toLocal(e); pointer.active = true; wake(); });
+  target.addEventListener('pointerleave', () => { pointer.active = false; wake(); });
+  target.addEventListener('pointercancel', () => { pointer.active = false; wake(); });
+
+  // Follow theme changes (toggle or system) so the ink matches --accent.
+  new MutationObserver(() => { wake(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  prefersDark.addEventListener('change', () => wake(true));
+  new ResizeObserver(() => { layout(); draw(); }).observe(portrait);
+
+  layout();
+  color = getComputedStyle(portrait).getPropertyValue('--accent').trim() || color;
+  // Entrance: characters start scattered and fly home.
+  for (const g of glyphs) {
+    const ang = Math.random() * Math.PI * 2; const dist = (0.15 + Math.random() * 0.5) * W;
+    g.x = Math.cos(ang) * dist; g.y = Math.sin(ang) * dist; g.heat = 0.6;
+  }
+  portrait.classList.add('has-canvas');
+  wake();
+  return { wake };
 }
 
 // Each feature is isolated so one failure cannot take the others down.
