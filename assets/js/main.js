@@ -412,8 +412,24 @@ function asciiCanvas(portrait, target, { cols, rows, aspect, chars, alpha }) {
   return { wake };
 }
 
+/* ---------------------------------------------------------------------------
+   Cursor spotlight on cards (mouse only): track the pointer as --mx / --my.
+--------------------------------------------------------------------------- */
+function initSpotlight() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const cards = $$('.case, .skill-card, .oss__item a, .post a, .principles li, .proof__item a');
+  cards.forEach((el) => {
+    el.dataset.spotlight = '';
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+}
+
 // Each feature is isolated so one failure cannot take the others down.
-[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy, initPortrait].forEach((fn) => {
+[initTheme, initHeader, initFilters, initCommandMenu, initReveal, initCopy, initPortrait, initSpotlight].forEach((fn) => {
   try { fn(); } catch (err) { console.error(`[portfolio] ${fn.name} failed`, err); }
 });
 $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });

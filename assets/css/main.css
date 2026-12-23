@@ -926,8 +926,72 @@ main > .contact { max-width: none; padding-inline: 0; }
 .cmd__item[aria-selected="true"] small { color: inherit; opacity: 0.75; }
 .cmd__none { padding: 1rem 0.75rem; color: var(--muted); }
 
+/* ---------- Hover layer ----------
+   One consistent set of hover effects for every section. Lifts and the cursor spotlight
+   only apply to a real mouse; --mx/--my are set by initSpotlight in main.js. */
+.section__eyebrow span { transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+.section__title { transition: letter-spacing 0.5s var(--ease); }
+.timeline li::before { transition: background-color 0.25s, transform 0.3s var(--ease), box-shadow 0.3s; }
+.timeline__role { transition: color 0.25s, transform 0.3s var(--ease); }
+.about__quote { transition: border-color 0.3s, padding-left 0.4s var(--ease); }
+.principles li, .skill-card { transition: translate 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s, background-color 0.3s; }
+.principles__n { display: inline-block; transition: transform 0.4s var(--ease); }
+.skills li { transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease); }
+.case__title, .post__title, .oss__pr { transition: color 0.25s; }
+.post__go, .proof__arrow { display: inline-block; transition: transform 0.25s var(--ease); }
+.proof__num { display: inline-block; transition: transform 0.3s var(--ease), color 0.3s; }
+.steps li::before { transition: background-color 0.2s, color 0.2s; }
+.oss__item a, .post a { transition: border-color 0.2s, transform 0.2s var(--ease), translate 0.25s var(--ease), box-shadow 0.25s; }
+
+@media (hover: hover) and (pointer: fine) {
+  /* Section heads: the number pill fills in while the section is under the mouse. */
+  .section:hover > .section__head .section__eyebrow span,
+  .contact:hover .section__eyebrow span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .section__head:hover .section__title { letter-spacing: -0.01em; }
+
+  /* Spotlight that follows the cursor across cards. */
+  [data-spotlight] { background-image: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 60%); background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; }
+  [data-spotlight]:not(:hover) { background-image: none; }
+
+  /* Highlights strip */
+  .proof__item a:hover .proof__num { transform: translateY(-3px); color: var(--accent); }
+  .proof__item a:hover .proof__arrow { transform: translateX(4px); }
+
+  /* Projects */
+  .case { transition: border-color 0.25s, box-shadow 0.25s, translate 0.35s var(--ease); }
+  .case:hover { translate: 0 -4px; border-color: var(--accent); }
+  .case:hover .case__title { color: var(--accent); }
+  .steps li:hover::before { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .oss__item a:hover { translate: 0 -2px; box-shadow: var(--shadow); }
+  .oss__item a:hover .oss__pr { color: var(--accent); }
+
+  /* About */
+  .about__quote:hover { padding-left: 1.75rem; border-left-color: var(--ink); }
+  .principles li:hover { translate: 0 -4px; background: var(--surface); box-shadow: var(--shadow); }
+  .principles li:hover .principles__n { transform: scale(1.35) rotate(-8deg); }
+
+  /* Skills */
+  .skill-card:hover { translate: 0 -4px; border-color: var(--accent); box-shadow: var(--shadow); }
+  .skills li:hover { transform: translateY(-2px); }
+  .skills .is-built:hover { background: var(--accent); color: var(--accent-ink); }
+  .skills .is-studied:hover { border-color: var(--accent); color: var(--ink); }
+
+  /* Experience */
+  .timeline li:hover::before { background: var(--accent); transform: scale(1.3); box-shadow: 0 0 0 5px var(--accent-soft); }
+  .timeline li:hover .timeline__role { color: var(--accent); transform: translateX(4px); }
+
+  /* Writing */
+  .post a:hover { translate: 0 -2px; box-shadow: var(--shadow); }
+  .post a:hover .post__title { color: var(--accent); }
+  .post a:hover .post__go { transform: translateX(6px); }
+
+  /* Contact */
+  .contact__email { transition: color 0.2s, text-underline-offset 0.3s var(--ease); }
+  .contact__email:hover { text-underline-offset: 0.32em; }
+}
+
 /* ---------- Motion ---------- */
-.anim .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.anim .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), translate 0.35s var(--ease), border-color 0.3s, box-shadow 0.3s, background-color 0.3s; }
 .anim .reveal.is-in { opacity: 1; transform: none; }
 .hero__copy > *, .hero__portrait { animation: rise 0.8s var(--ease) both; }
 .hero__copy > :nth-child(2) { animation-delay: 0.06s; }
