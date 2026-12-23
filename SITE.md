@@ -42,6 +42,7 @@ Moving to a custom domain? Update the canonical URL, the `og:*` URLs and the JSO
 - **Projects:** each featured case study is an `<article class="case">` in `#work`. Its `data-tags` (`ai fullstack cloud data`) drive the filters. Open-source contributions are `.oss__item` cards in `#oss`. The page shows only the projects on the CV; keep it that way rather than adding every repo.
 - **Resume:** `assets/Mohamed-Ibrahim-Abdullah-Resume.pdf`, linked from the header, hero, contact band and search menu. It is the public (no phone number) build of the AI Engineer resume; its HTML source and build scripts are kept outside the repo. Replace the file (same name) to update it.
 - **Search menu:** the `COMMANDS` array in `main.js`.
+- **Hero portrait:** shown as an ASCII drawing (`assets/img/ibu-portrait-ascii.webp`, a transparent glyph mask that CSS fills with `--accent`, so it follows light/dark). Clicking it flips to the real photo and back (`initPortrait` in `main.js`). Without JavaScript the photo shows. The mask's generator script is kept outside the repo.
 - **Social preview:** `assets/img/og-image.png` (1200×630) was rendered from the site's fonts and portrait; regenerate it if the headline changes.
 - **Skills:** `is-built` means the skill was used in a project on the page; `is-studied` means coursework or training.
 
